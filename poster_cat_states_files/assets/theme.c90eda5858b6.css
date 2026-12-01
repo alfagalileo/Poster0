@@ -1,0 +1,909 @@
+/* ==========================================================================
+   asyslides theme
+   --------------------------------------------------------------------------
+   Sections: variables · page · items · text · scenes · colorbars · navigation UI.
+   Per-deck overrides (meta.accent, meta.font, meta.font_size, meta.css) are
+   appended after this file as CSS variables on :root.
+   The body carries two classes: the tone (asl-dark | asl-light) and the
+   theme name (asl-scientific...). To add a theme: register it in
+   deck/schema.py THEMES with its tone and add a .asl-<name> block below
+   that overrides variables (and, if needed, a few rules).
+   ========================================================================== */
+
+/* ---- variables ---------------------------------------------------------- */
+:root {
+  --asl-font: "Inter", "Source Sans 3", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  --asl-mono: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+  --asl-fs: 34px;              /* base font size at 1920 px slide width */
+}
+.asl-dark {
+  --asl-bg: #14161b;
+  --asl-fg: #e9eaee;
+  --asl-muted: #9aa0ad;
+  --asl-accent: #f2b45a;
+  --asl-rule: #2b2f38;
+  --asl-code-bg: #1d2027;
+  --asl-plot-1: #f2b45a; --asl-plot-2: #6ea8fe; --asl-plot-3: #ef6f6c;
+  --asl-plot-4: #5ccf9a; --asl-plot-5: #c08cff; --asl-plot-6: #4fd1e8;
+}
+.asl-light {
+  --asl-bg: #fbfbfa;
+  --asl-fg: #1c1d21;
+  --asl-muted: #5e6270;
+  --asl-accent: #b4541d;
+  --asl-rule: #e2e2df;
+  --asl-code-bg: #f0f0ed;
+  --asl-plot-1: #b4541d; --asl-plot-2: #2f6db5; --asl-plot-3: #b8322a;
+  --asl-plot-4: #2e8b57; --asl-plot-5: #7d4cb3; --asl-plot-6: #1b8a9a;
+}
+
+/* Scientific: white page, Computer Modern text (CMU Serif), Linux Biolinum
+   titles, CMU Typewriter code, a deep blue accent and hairline rules. The
+   fonts are embedded by web/page.py only for decks that use them. */
+.asl-scientific {
+  --asl-bg: #ffffff;
+  --asl-fg: #1a1a1a;
+  --asl-muted: #5b5f66;
+  --asl-accent: #1f4e8c;
+  --asl-rule: #cfd2d6;
+  --asl-code-bg: #f6f6f4;
+  --asl-font: "CMU Serif", "Latin Modern Roman", "Computer Modern Serif", "Computer Modern", "Times New Roman", serif;
+  --asl-title-font: "Linux Biolinum", "Linux Biolinum O", "Biolinum", "Gill Sans", "Helvetica Neue", sans-serif;
+  --asl-mono: "CMU Typewriter Text", "Latin Modern Mono", "Courier New", monospace;
+  --asl-plot-1: #1f4e8c; --asl-plot-2: #b8322a; --asl-plot-3: #2e7d4f;
+  --asl-plot-4: #c06a14; --asl-plot-5: #6b3fa0; --asl-plot-6: #0f7c8c;
+}
+
+/* ---- page --------------------------------------------------------------- */
+html, body { background: var(--asl-bg); }
+.asl-viewport { background: var(--asl-bg); }
+.asl-deck { font-family: var(--asl-font); font-size: var(--asl-fs); color: var(--asl-fg); }
+.asl-slides { text-align: left; }
+.asl-slides > section { padding: 0; width: 100%; height: 100%; }
+.asl-stage { position: absolute; inset: 0; overflow: hidden; }
+
+/* ---- items (positioned by the runtime) ---------------------------------- */
+.asl-item {
+  position: absolute; left: 0; top: 0; box-sizing: border-box;
+  transition: none;               /* moves, fades, paths: 21-anim.js, with its own clock */
+  transform-origin: center center;
+}
+.asl-item.asl-hidden { visibility: hidden; pointer-events: none; }
+.asl-item.asl-script-hidden { visibility: hidden !important; pointer-events: none; }
+.asl-script-error { position: absolute; left: 1%; bottom: 1%; z-index: 100; max-width: 60%; padding: 0.3em 0.6em;
+  font: 18px/1.3 ui-monospace, monospace; color: #fff; background: #b3261e; border-radius: 4px; opacity: 0.92; }
+.asl-item.asl-template { transition: none; }
+
+/* ---- annotation shapes (27-shapes.js): an SVG over the slide that lets clicks through ---- */
+.asl-item.asl-shape { pointer-events: none; transition: opacity .35s ease, visibility .35s; }
+.asl-shape-svg { position: absolute; inset: 0; overflow: visible; }
+.asl-shape-body { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: fill-opacity .3s ease; }
+.asl-shape-pass { fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+.asl-shape-hit { fill: none; stroke: transparent; stroke-width: 22px; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.asl-shape-probe { position: absolute; width: 0; height: 0; pointer-events: none; }
+
+/* ---- text ---------------------------------------------------------------- */
+.asl-h1 {
+  margin: 0; font-size: 1.3em; font-weight: 650; line-height: 1.15; letter-spacing: -0.01em;
+  color: var(--asl-fg); font-family: var(--asl-title-font, var(--asl-font));
+}
+.asl-h1::after {                           /* accent rule under the title */
+  content: ""; display: block; width: 2.2em; height: 0.09em; margin-top: 0.28em;
+  background: var(--asl-accent); border-radius: 1px;
+}
+.asl-subtitle { font-size: 0.9em; color: var(--asl-muted); line-height: 1.3; }
+.asl-text { line-height: 1.38; }
+.asl-text p { margin: 0 0 0.5em 0; }
+.asl-text p:last-child, .asl-text ul:last-child, .asl-text ol:last-child { margin-bottom: 0; }
+.asl-text ul, .asl-text ol, .asl-block-body ul, .asl-block-body ol { margin: 0 0 0.5em; padding: 0 0 0 1.1em; }
+.asl-text ol, .asl-block-body ol { padding-left: 1.6em; }   /* room for "10." in any text font: markers sit outside */
+.asl-block-body li { margin: 0.18em 0; }
+.asl-block-body li::marker { color: var(--asl-blk); }
+.asl-text li { margin: 0.18em 0; }
+.asl-text li::marker { color: var(--asl-accent); }
+.asl-text strong { color: var(--asl-accent); font-weight: 650; }
+.asl-text em { color: var(--asl-fg); font-style: italic; }   /* the reset of deck.css sets font: inherit */
+.asl-text code { font-family: var(--asl-mono); font-size: 0.85em; background: var(--asl-code-bg); padding: 0.05em 0.3em; border-radius: 4px; }
+.asl-text pre { background: var(--asl-code-bg); padding: 0.6em 0.8em; border-radius: 8px; font-size: 0.6em; line-height: 1.4; overflow: hidden; }
+.asl-text .asl-md-code { background: none; }
+.asl-text .asl-md-code pre { background: inherit; }
+.asl-text .asl-md-code { border-radius: 8px; margin: 0.4em 0; }
+.asl-text pre code { background: none; padding: 0; font-size: 1em; }
+.asl-text a { color: var(--asl-accent); }
+.asl-latex { font-size: 1.05em; }
+.asl-latex .katex-display, .asl-latex .asl-tex-display { margin: 0; }
+.asl-nobr { white-space: nowrap; }        /* inline math + following punctuation */
+.asl-image img { display: block; width: 100%; height: auto; }
+.asl-caption { font-size: 0.55em; color: var(--asl-muted); margin-top: 0.4em; }
+
+/* ---- scenes: two stacked iframes, the visible one has .asl-front --------- */
+.asl-scene { overflow: visible; }
+.asl-scene iframe {
+  position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; border: 0; background: transparent;
+  opacity: 0; pointer-events: none; transition: opacity .25s ease;
+}
+.asl-scene iframe.asl-front { opacity: 1; pointer-events: auto; z-index: 1; }
+.asl-scene.asl-flip iframe { transition: none; }                    /* flipbooks swap frames instantly */
+.asl-scene iframe.asl-overlay { transition: none; z-index: 2; }      /* tween frames, above the step's document */
+.asl-scene iframe.asl-overlay.asl-on { opacity: 1; pointer-events: auto; }
+.asl-scene.asl-tweening iframe:not(.asl-overlay) { opacity: 0; pointer-events: none; }
+.asl-scene.asl-instant iframe { transition: none; }
+.asl-scene.asl-static iframe.asl-front { pointer-events: none; }
+.asl-scene.asl-has-cb iframe { width: calc(100% - 3.4em); }          /* room for the colorbar */
+.asl-scene.asl-has-cb.asl-cb-left-scene iframe { left: 3.4em; }
+/* Scene resolution factor (PDF export, ?res=2): the iframe is laid out --asl-res times
+   larger, so the viewer renders that many more pixels, and scaled back down. */
+.asl-hires .asl-scene iframe {
+  width: calc(100% * var(--asl-res)); height: calc(100% * var(--asl-res));
+  transform: scale(calc(1 / var(--asl-res))); transform-origin: 0 0;
+}
+.asl-hires .asl-scene.asl-has-cb iframe { width: calc((100% - 3.4em) * var(--asl-res)); }
+.asl-scene .asl-hint {
+  position: absolute; right: 0.4em; bottom: 0.2em; font-size: 0.32em; color: var(--asl-muted);
+  opacity: 0; transition: opacity .3s; z-index: 3; pointer-events: none;
+}
+.asl-scene:hover .asl-hint { opacity: 0.8; }
+
+/* ---- three.js scenes (runtime/32-three.js) ------------------------------- */
+.asl-three-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+.asl-scene.asl-three.asl-has-cb .asl-three-canvas { width: calc(100% - 3.4em); }
+.asl-scene.asl-three.asl-has-cb.asl-cb-left-scene .asl-three-canvas { left: 3.4em; }
+.asl-three-labels { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.asl-three-label { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 12px; line-height: 1; }
+.asl-three-label .katex, .asl-three-label .asl-tex { font-size: 1em; }
+.asl-three-label.asl-three-plane { transform-origin: 0 0; border-radius: 0.2em; transition: opacity .25s; backface-visibility: visible; }
+.asl-three-label { font-family: var(--asl-label-font, KaTeX_Main, "Latin Modern Roman", "Times New Roman", serif); }   /* LaTeX text, as Asymptote labels */   /* the label size is the math size, as in LaTeX */
+/* align: like Asymptote's label(..., align=N), with labelmargin = 0.3 em */
+.asl-three-label.asl-align-N, .asl-three-label.asl-align-up { transform: translate(-50%, calc(-100% - 0.3em)); }
+.asl-three-label.asl-align-S, .asl-three-label.asl-align-down { transform: translate(-50%, 0.3em); }
+.asl-three-label.asl-align-E, .asl-three-label.asl-align-right { transform: translate(0.3em, -50%); }
+.asl-three-label.asl-align-W, .asl-three-label.asl-align-left { transform: translate(calc(-100% - 0.3em), -50%); }
+.asl-three-label.asl-align-NE { transform: translate(0.21em, calc(-100% - 0.21em)); }
+.asl-three-label.asl-align-NW { transform: translate(calc(-100% - 0.21em), calc(-100% - 0.21em)); }
+.asl-three-label.asl-align-SE { transform: translate(0.21em, 0.21em); }
+.asl-three-label.asl-align-SW { transform: translate(calc(-100% - 0.21em), 0.21em); }
+.asl-scene.asl-three.asl-static .asl-three-canvas { pointer-events: none; }
+.asl-three-tip { position: absolute; transform: translate(12px, -110%); background: rgba(20,22,28,.92); color: #f2f2f2; border: 1px solid rgba(255,255,255,.25); border-radius: 6px; padding: .35em .6em; font-size: .45em; line-height: 1.35; white-space: nowrap; font-variant-numeric: tabular-nums; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+
+/* ---- colorbars (HTML, drawn by the runtime) ------------------------------ */
+.asl-colorbars { position: absolute; top: 8%; bottom: 8%; right: 0; z-index: 2; display: flex; gap: 1.6em; pointer-events: none; }
+.asl-colorbars.asl-cb-left { right: auto; left: -0.2em; }
+.asl-colorbar { display: flex; flex-direction: column; align-items: flex-start; height: 100%; font-size: 0.45em; color: var(--asl-fg); }
+.asl-cb-label { margin-bottom: 0.5em; white-space: nowrap; }
+.asl-cb-body { position: relative; flex: 1; display: flex; }
+.asl-cb-grad { width: 0.9em; border-radius: 3px; box-shadow: 0 0 0 1px var(--asl-rule); }
+.asl-cb-ticks { position: relative; width: 4em; }
+.asl-tick { position: absolute; left: 0.5em; transform: translateY(50%); white-space: nowrap; }
+
+/* ---- equation tools (web/equations.py, runtime/25-equations.js) ------------ */
+[data-marks] { position: relative; z-index: 0; }          /* overlays: z -1 behind, 1 above the math */
+[data-mk] { transition: color .35s ease, opacity .35s ease; }
+[data-mk].asl-mk-tint { color: var(--mk, var(--asl-accent)); }
+[data-mk].asl-mk-hide { opacity: 0; }
+.asl-eq-focus .katex, .asl-eq-focus mjx-container, .asl-eq-focus .asl-tex, .asl-eq-focus .asl-dv-n, .asl-eq-focus .asl-dv-t {
+  color: color-mix(in srgb, var(--asl-fg) 32%, transparent); transition: color .35s ease;
+}
+.asl-eq-focus [data-mk].asl-mk-on, .asl-eq-focus [data-mk].asl-mk-on .katex { color: var(--asl-fg); }
+.asl-eq-focus [data-mk].asl-mk-on.asl-mk-tint { color: var(--mk); }
+.asl-fx { position: absolute; pointer-events: none; box-sizing: border-box; animation: asl-fx-in .35s ease both; }
+.asl-fx-hl { z-index: -1; border-radius: 0.18em; background: color-mix(in srgb, var(--mk) 24%, transparent); }
+.asl-fx-box { z-index: 1; border: 0.07em solid var(--mk); border-radius: 0.2em; }
+.asl-fx-circle { z-index: 1; border: 0.07em solid var(--mk); border-radius: 50%; }
+.asl-fx-cancel, .asl-fx-brace, .asl-fx-arrow, .asl-fx-lead { z-index: 2; overflow: visible; }
+.katex [data-mk].asl-mk-room { padding: 0 0.2em; }
+.asl-fx-lead line { stroke: var(--mk); stroke-linecap: round; opacity: 0.7; }
+.asl-fx-arrow path { fill: none; stroke: var(--mk); stroke-linecap: round; stroke-linejoin: round; }
+.asl-fx-cancel line { stroke: var(--mk); stroke-linecap: round; stroke-dasharray: 1; animation: asl-fx-draw .45s ease both; }
+.asl-fx-brace path { fill: none; stroke: var(--mk); stroke-linecap: round; stroke-linejoin: round; }
+.asl-fx.asl-fx-ln { z-index: 2; overflow: visible; animation: none; }
+.asl-fx.asl-fx-skhl { z-index: -1; }
+.asl-fx-ln path { fill: none; stroke: var(--mk); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.asl-fx-drawn path { animation: asl-fx-draw .5s ease-out both; }
+.asl-fx-drawn path + path { animation-delay: .2s; }
+.asl-fx-drawn path + path + path { animation-delay: .1s; }
+.asl-fx-drawn path + path + path + path { animation-delay: .3s; }
+.asl-mk-text { border-radius: 0.1em; }
+@media (prefers-reduced-motion: reduce) { .asl-fx-drawn path { animation: none; } }
+@keyframes asl-fx-in { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes asl-fx-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.asl-eq-label {
+  position: absolute; z-index: 2; transform: translate(-50%, 0); white-space: nowrap; pointer-events: none;
+  font-size: 0.7em; line-height: 1.2; color: var(--mk, var(--asl-accent)); opacity: 0; transition: opacity .35s ease;
+}
+.asl-eq-label[data-side="above"] { transform: translate(-50%, -100%); }
+.asl-eq-label[data-side="right"] { transform: translate(0, -50%); }
+.asl-eq-label[data-side="left"] { transform: translate(-100%, -50%); }
+.asl-eq-label.asl-on { opacity: 1; }
+
+.asl-dv {
+  display: grid; grid-template-columns: max-content max-content minmax(0, var(--asl-dv-notes, max-content));
+  column-gap: 0.15em; row-gap: 0.45em; align-items: baseline;
+}
+.asl-dv-row { display: contents; }
+/* a cell is one line: MathJax breaks inline formulas at spaces (\, \quad) into several SVGs, and
+   Safari's max-content column could take the break, leaving `L` above `G(x,\xi)` */
+.asl-dv-l, .asl-dv-r, .asl-dv-l mjx-container[jax="SVG"] mjx-break, .asl-dv-r mjx-container[jax="SVG"] mjx-break {
+  white-space: nowrap; }
+.asl-dv-l { text-align: right; }
+.asl-dv-n { padding-left: 1.2em; font-size: 0.75em; color: var(--asl-muted); }
+.asl-dv-t { grid-column: 1 / -1; font-size: 0.8em; }
+.asl-dv-row > * { transition: opacity .4s ease; }
+.asl-dv-row.asl-off > * { opacity: 0; visibility: hidden; }
+.asl-dv-r, .asl-dv-t { position: relative; }
+/* the newest line of a stepwise derivation is marked by a bar in its own column, left of the formulas */
+.asl-dv[data-mark-new] {
+  grid-template-columns: 0.6em max-content max-content minmax(0, var(--asl-dv-notes, max-content));
+}
+.asl-dv-m { align-self: stretch; position: relative; }
+.asl-dv:not([data-mark-new]) > .asl-dv-row > .asl-dv-m { display: none; }
+.asl-dv[data-mark-new] .asl-dv-t { grid-column: 2 / -1; }
+.asl-dv-row.asl-new > .asl-dv-m::before {
+  content: ""; position: absolute; left: 0.1em; top: 0.1em; bottom: 0.1em; width: 0.1em;
+  border-radius: 0.05em; background: var(--asl-accent); animation: asl-fx-in .35s ease both;
+}
+.asl-dv-row > .asl-dv-l, .asl-dv-row > .asl-dv-r, .asl-dv-row > .asl-dv-n, .asl-dv-row > .asl-dv-t,
+.asl-dv-row > .asl-dv-m { box-sizing: content-box; }   /* reserveLabelSpace pads rows that show labels */
+.asl-dv .katex-display, .asl-dv .asl-tex-display { margin: 0; }
+
+.asl-block-box {
+  --asl-blk: var(--asl-muted);
+  padding: 0.45em 0.8em 0.55em; border-left: 0.16em solid var(--asl-blk); border-radius: 0 0.25em 0.25em 0;
+  background: color-mix(in srgb, var(--asl-blk) 9%, transparent); line-height: 1.35;
+}
+.asl-block-title { font-weight: 650; color: var(--asl-blk); margin-bottom: 0.25em; font-family: var(--asl-title-font, var(--asl-font)); }
+.asl-block-body > :first-child { margin-top: 0; }
+.asl-block-body > :last-child { margin-bottom: 0; }
+.asl-block-body p { margin: 0 0 0.4em; }
+.asl-block-body .katex-display, .asl-block-body .asl-tex-display { margin: 0.35em 0; }
+.asl-block-definition { --asl-blk: var(--asl-plot-2); }
+.asl-block-theorem { --asl-blk: var(--asl-accent); }
+.asl-block-result { --asl-blk: var(--asl-plot-4); border: 0.08em solid var(--asl-blk); border-radius: 0.25em; }
+.asl-block-example { --asl-blk: var(--asl-plot-5); }
+.asl-block-note { --asl-blk: var(--asl-muted); }
+.asl-block-warning { --asl-blk: var(--asl-plot-3); }
+.asl-scientific .asl-block-box { border-radius: 0; }
+.asl-scientific .asl-block-title { font-weight: 700; }
+
+/* ---- screen shaders (web/shader.py, runtime/36-shader.js) ----------------- */
+.asl-shader-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.asl-plot-shader { inset: auto; }
+.asl-pannable .asl-shader-canvas { cursor: grab; }
+.asl-pannable .asl-shader-canvas:active { cursor: grabbing; }
+.asl-shader-error {
+  position: absolute; left: 0.5em; right: 0.5em; bottom: 0.5em; padding: 0.4em 0.6em; font: 0.45em/1.35 monospace;
+  color: var(--asl-fg); background: color-mix(in srgb, var(--asl-bg) 85%, red); border-radius: 0.3em;
+  white-space: pre-wrap; max-height: 60%; overflow: auto; z-index: 3;
+}
+
+/* ---- morphs: versions of an item (web/morph.py, runtime/26-morph.js) ------- */
+.asl-morph { position: relative; }
+.asl-ver.asl-off { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
+.asl-ver.asl-off.asl-leaving { visibility: visible; z-index: 1; }
+.asl-morph-hidden { visibility: hidden !important; }
+.asl-morph-overlay { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none;
+                     z-index: 5; overflow: visible; }
+.asl-morph-piece { position: absolute; transform-origin: 0 0; white-space: nowrap; }
+.asl-morph-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.asl-stage > .asl-morph-overlay { z-index: 60; }
+.asl-ghost { pointer-events: none; z-index: 59 !important; }
+
+/* ---- EJS simulations (web/ejs.py, runtime/39-ejs.js) ---------------------- */
+.asl-ejs { display: flex; flex-direction: column; }
+.asl-ejs-box {
+  position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; border-radius: 0.3em;
+  background: #fff; box-shadow: 0 0 0 1px color-mix(in srgb, var(--asl-muted) 45%, transparent);
+}
+.asl-ejs-frame {
+  position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; display: block;
+}
+.asl-ejs-wait { position: absolute; inset: 0; display: grid; place-items: center; color: #777; font-size: 0.5em; }
+.asl-ejs-credit {
+  flex: 0 0 auto; padding-top: 0.35em; font-size: 0.42em; line-height: 1.25; color: var(--asl-muted);
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.asl-ejs-credit a { color: inherit; text-decoration: underline dotted; }
+.asl-ejs-error {
+  position: absolute; left: 0.5em; right: 0.5em; bottom: 0.5em; padding: 0.4em 0.6em; font: 0.45em/1.35 monospace;
+  color: #222; background: #fde2e1; border-radius: 0.3em; white-space: pre-wrap; max-height: 60%; overflow: auto;
+  z-index: 3;
+}
+
+/* ---- plots and sliders (web/plot.py, runtime/37-plot.js) ------------------ */
+.asl-plot-svg { position: absolute; inset: 0; overflow: visible; }
+/* pens (0.77.2): set per plot from the size of its numbers (runtime/37-plot.js, plotPens) */
+.asl-plot-grid { stroke: var(--asl-rule); stroke-width: var(--asl-pen-grid, 1px); }
+.asl-plot-frame { fill: none; stroke: var(--asl-muted); stroke-width: var(--asl-pen-frame, 1.5px); }
+.asl-plot-axis { stroke: var(--asl-fg); stroke-width: var(--asl-pen-frame, 2px); }
+.asl-plot-axishead { fill: var(--asl-fg); }
+.asl-plot-tick { stroke: var(--asl-muted); stroke-width: var(--asl-pen-frame, 1.5px); }
+.asl-plot-tick.asl-minor { stroke-width: calc(0.75 * var(--asl-pen-frame, 1.5px)); }
+.asl-plot-ticklabel { fill: var(--asl-muted); font-family: var(--asl-font); font-variant-numeric: tabular-nums; }
+.asl-plot-ticks { position: absolute; inset: 0; pointer-events: none; color: var(--asl-muted); }
+.asl-plot-tickmath { position: absolute; white-space: nowrap; line-height: 1; }
+.asl-plot-tickmath .katex, .asl-plot-tickmath .asl-tex { font-size: 1em; }   /* font_size is the size of the numbers */
+.asl-plot-tickmath.asl-tick-below { transform: translate(-50%, 0); }
+.asl-plot-tickmath.asl-tick-left { transform: translate(-100%, -50%); }
+.asl-plot-tickmath.asl-tick-right { transform: translate(0, -50%); }
+/* a common power of ten (exponent: common, 0.77): right of the x axis, above the y axes */
+.asl-plot-tickmath.asl-exp-x { transform: translate(-100%, 0); }
+.asl-plot-tickmath.asl-exp-y { transform: translate(0, -100%); }
+.asl-plot-tickmath.asl-exp-y2 { transform: translate(-100%, -100%); }
+.asl-plot-cblabel { position: absolute; transform: translate(-50%, -100%); color: var(--asl-fg); white-space: nowrap; line-height: 1.2; }
+.asl-plot-xlabel, .asl-plot-ylabel, .asl-plot-y2label, .asl-plot-text {
+  position: absolute; white-space: nowrap; pointer-events: none; line-height: 1.1;
+}
+.asl-plot-xlabel, .asl-plot-ylabel, .asl-plot-y2label { font-size: 0.8em; color: var(--asl-fg); }
+.asl-plot-y2label.asl-at-corner { transform: translate(-50%, -100%); }
+.asl-plot-xlabel.asl-at-bottom { transform: translate(-50%, -100%); }
+.asl-plot-xlabel.asl-at-end { transform: translate(0, -50%); }
+.asl-plot-ylabel.asl-at-corner { transform: translate(-50%, -100%); }
+.asl-plot-ylabel.asl-at-top { transform: translate(0.45em, -75%); }
+.asl-plot-text { font-size: 0.75em; color: var(--asl-fg); transform: translate(-50%, -50%); }
+.asl-plot-text[data-anchor="above"] { transform: translate(-50%, calc(-100% - 0.3em)); }
+.asl-plot-text[data-anchor="below"] { transform: translate(-50%, 0.3em); }
+.asl-plot-text[data-anchor="left"] { transform: translate(calc(-100% - 0.4em), -50%); }
+.asl-plot-text[data-anchor="right"] { transform: translate(0.4em, -50%); }
+.asl-plot-text[data-anchor="above_right"] { transform: translate(0.3em, calc(-100% - 0.2em)); }
+.asl-plot-text[data-anchor="above_left"] { transform: translate(calc(-100% - 0.3em), calc(-100% - 0.2em)); }
+.asl-plot-text[data-anchor="below_right"] { transform: translate(0.3em, 0.2em); }
+.asl-plot-text[data-anchor="below_left"] { transform: translate(calc(-100% - 0.3em), 0.2em); }
+.asl-plot-legend {
+  position: absolute; margin: 0; padding: 0.3em 0.6em; list-style: none; font-size: 0.6em;
+  background: color-mix(in srgb, var(--asl-bg) 85%, transparent); border: 1px solid var(--asl-rule); border-radius: 4px;
+}
+.asl-legend-top_right { top: calc(var(--asl-pt, 0px) + 0.5em); right: calc(var(--asl-pr, 0px) + 0.5em); }
+.asl-legend-top_left { top: calc(var(--asl-pt, 0px) + 0.5em); left: calc(var(--asl-pl, 0px) + 0.5em); }
+.asl-legend-bottom_right { bottom: calc(var(--asl-pb, 0px) + 0.5em); right: calc(var(--asl-pr, 0px) + 0.5em); }
+.asl-legend-bottom_left { bottom: calc(var(--asl-pb, 0px) + 0.5em); left: calc(var(--asl-pl, 0px) + 0.5em); }
+.asl-plot-legend li { display: flex; align-items: center; gap: 0.5em; margin: 0.15em 0; white-space: nowrap; }
+/* PyX's look (0.76, `style: pyx`, the default): the frame, ticks and type of graph.graphxy */
+.asl-plot-pyx-frame { stroke: var(--asl-fg); }
+.asl-plot-pyx-base { fill: none; }
+.asl-plot-pyx .asl-plot-ticks { color: var(--asl-fg); font-family: KaTeX_Main, "Latin Modern Roman", "CMU Serif", serif; }
+.asl-plot-pyx .asl-plot-ticklabel { fill: var(--asl-fg); font-family: KaTeX_Main, "Latin Modern Roman", "CMU Serif", serif; }
+.asl-plot-pyx .asl-plot-y2label, .asl-plot-pyx .asl-plot-xlabel, .asl-plot-pyx .asl-plot-ylabel, .asl-plot-pyx .asl-plot-text, .asl-plot-pyx .asl-plot-legend,
+.asl-plot-pyx .asl-plot-cblabel { font-family: KaTeX_Main, "Latin Modern Roman", "CMU Serif", serif; }
+.asl-plot-xlabel.asl-pyx-x { transform: translate(-50%, 0); }
+.asl-plot-ylabel.asl-pyx-y { transform: translate(-50%, -50%) rotate(-90deg); white-space: nowrap; }
+.asl-plot-y2label.asl-pyx-y2 { transform: translate(-50%, -50%) rotate(-90deg); white-space: nowrap; }
+.asl-plot-pyx .asl-plot-legend {                         /* graph.key.key: no frame, 0.6 cm and 0.4 cm inside */
+  background: none; border: 0; border-radius: 0; padding: 0;
+  --asl-pyx-gap: calc(var(--asl-pyx-u, 1em) * 0.2);
+}
+.asl-plot-pyx .asl-legend-top_right { top: calc(var(--asl-pt, 0px) + 0.4 * var(--asl-pyx-u, 1em)); right: calc(var(--asl-pr, 0px) + 0.6 * var(--asl-pyx-u, 1em)); }
+.asl-plot-pyx .asl-legend-top_left { top: calc(var(--asl-pt, 0px) + 0.4 * var(--asl-pyx-u, 1em)); left: calc(var(--asl-pl, 0px) + 0.6 * var(--asl-pyx-u, 1em)); }
+.asl-plot-pyx .asl-legend-bottom_right { bottom: calc(var(--asl-pb, 0px) + 0.4 * var(--asl-pyx-u, 1em)); right: calc(var(--asl-pr, 0px) + 0.6 * var(--asl-pyx-u, 1em)); }
+.asl-plot-pyx .asl-legend-bottom_left { bottom: calc(var(--asl-pb, 0px) + 0.4 * var(--asl-pyx-u, 1em)); left: calc(var(--asl-pl, 0px) + 0.6 * var(--asl-pyx-u, 1em)); }
+.asl-plot-pyx .asl-plot-legend li { gap: var(--asl-pyx-gap); margin: 0 0 var(--asl-pyx-gap) 0; }
+.asl-plot-pyx .asl-plot-swatch { width: calc(0.5 * var(--asl-pyx-u, 1em)); border-top-width: var(--asl-pen-data, 2px); }
+.asl-plot-legend li[data-el] { cursor: pointer; }
+.asl-plot-legend li.asl-off { opacity: 0.4; text-decoration: line-through; }
+.asl-plot.asl-grab, .asl-plot.asl-grab * { cursor: grab; }
+.asl-plot.asl-grabbing, .asl-plot.asl-grabbing * { cursor: grabbing; }
+.asl-plot.asl-panning, .asl-plot.asl-panning * { cursor: move; }
+.asl-plot { touch-action: none; }
+/* the values under the pointer (hover): a dot on the point and a label beside it */
+.asl-plot-readout { position: absolute; pointer-events: none; z-index: 5; width: 0; height: 0; }
+.asl-plot-readout-dot {
+  position: absolute; width: 0.42em; height: 0.42em; border-radius: 50%; transform: translate(-50%, -50%);
+  background: var(--asl-bg); border: 0.12em solid var(--asl-fg);
+}
+.asl-plot-readout-text {
+  position: absolute; left: 0.55em; bottom: 0.45em; white-space: nowrap; font-size: 0.5em; line-height: 1.25;
+  padding: 0.2em 0.5em; border-radius: 0.3em; font-variant-numeric: tabular-nums;
+  color: var(--asl-fg); background: color-mix(in srgb, var(--asl-bg) 90%, transparent); border: 1px solid var(--asl-rule);
+}
+.asl-plot-readout.asl-left .asl-plot-readout-text { left: auto; right: 0.55em; }
+.asl-plot-swatch { display: inline-block; width: 1.5em; border-top: var(--asl-pen-data, 3px) solid currentColor; }
+.asl-plot-swatch.asl-swatch-dot { width: 0.55em; height: 0.55em; border: 0; border-radius: 50%; background: currentColor; margin: 0 0.47em; }
+.asl-plot-swatch.asl-swatch-mark { width: 1em; height: 1em; border: 0; margin: 0 0.25em; }
+.asl-plot-swatch.asl-swatch-mark svg { display: block; overflow: visible; }
+.asl-plot-swatch.asl-swatch-box { width: 1.1em; height: 0.75em; border: 0; border-radius: 0.12em; background: currentColor; opacity: 0.75; margin: 0 0.2em; }
+
+/* the slider as a graduated rule: «k = 54.1 N/m» over a scale with ticks, an index and a handle;
+   an invisible range input covers the scale (37-plot.js sliderSetup) */
+/* layout row (default): «k = 54.1 N/m» to the left of the scale, about 2.3em tall, so sliders stack
+   closely; layout stack: the line over the scale, as an instrument */
+/* the slider (its head and its rule) always in the template's own font, with its normal figures */
+.asl-slider { font-family: var(--asl-font); font-variant-numeric: normal; font-feature-settings: normal; }
+.asl-slider { --asl-fill: 50%; --asl-pc: var(--asl-accent); display: flex; flex-direction: row; align-items: flex-start;
+  gap: 0.7em; font-size: 0.8em; box-sizing: border-box; }
+.asl-slider:has(.asl-slider-stack) { flex-direction: column; align-items: stretch; gap: 0.3em; }
+.asl-slider-head { display: flex; align-items: baseline; gap: 0.3em; font-size: 1.15em; white-space: nowrap; flex: none;
+  line-height: 1.2; padding-top: 0.45em; }
+.asl-slider:has(.asl-slider-stack) .asl-slider-head { font-size: 1.25em; padding-top: 0; }
+.asl-slider-stack { display: none; }
+.asl-slider-label { white-space: nowrap; color: var(--asl-pc); }
+.asl-slider-eq { color: var(--asl-fg); }
+.asl-slider-value { display: inline-block; text-align: right; color: var(--asl-pc); }
+.asl-slider-unit { color: var(--asl-muted); white-space: nowrap; font-size: 0.85em; }
+.asl-slider-head .asl-slider-play { align-self: center; margin-right: 0.3em; font-size: 0.8em; }
+.asl-slider-scale { position: relative; flex: 1; min-width: 5em; height: 2.55em; margin: 0 0.5em 0 0.3em; }
+.asl-slider-base { position: absolute; left: 0; right: 0; top: 0.95em; height: 0.1em; background: var(--asl-rule); border-radius: 0.05em; }
+.asl-slider-fill { position: absolute; left: 0; width: var(--asl-fill); top: 0.9em; height: 0.2em; background: var(--asl-pc); border-radius: 0.1em; }
+.asl-slider-tick { position: absolute; top: 1.12em; width: 1px; height: 0.35em; margin-left: -0.5px; background: var(--asl-muted); opacity: 0.6; }
+.asl-slider-tick.asl-major { height: 0.6em; opacity: 0.9; }
+.asl-slider-num { position: absolute; top: 2.65em; transform: translateX(-50%); font-size: 0.72em; line-height: 1;
+  color: var(--asl-muted); white-space: nowrap; }
+.asl-slider-num.asl-first { transform: translateX(-0.1em); }
+.asl-slider-num.asl-last { transform: translateX(calc(-100% + 0.1em)); }
+.asl-slider-index { position: absolute; left: var(--asl-fill); top: 0.05em; width: 0; height: 0; transform: translateX(-50%);
+  border-left: 0.36em solid transparent; border-right: 0.36em solid transparent; border-top: 0.55em solid var(--asl-pc); }
+.asl-slider-knob { position: absolute; left: var(--asl-fill); top: 1em; width: 0.62em; height: 0.62em; transform: translate(-50%, -50%);
+  border-radius: 50%; background: var(--asl-pc); box-shadow: 0 0 0 0.14em var(--asl-bg);
+  transition: width .14s ease-out, height .14s ease-out, box-shadow .14s ease-out; pointer-events: none; }
+.asl-slider-scale:hover .asl-slider-knob, .asl-slider-input:focus-visible ~ .asl-slider-knob {
+  width: 1em; height: 1em; box-shadow: 0 0 0 0.14em var(--asl-bg), 0 0 0 0.42em color-mix(in srgb, var(--asl-pc) 22%, transparent); }
+.asl-slider-drag .asl-slider-knob { width: 1.15em; height: 1.15em;
+  box-shadow: 0 0 0 0.14em var(--asl-bg), 0 0 0 0.55em color-mix(in srgb, var(--asl-pc) 26%, transparent); }
+.asl-slider-input { position: absolute; inset: -0.4em -0.6em 0; width: calc(100% + 1.2em); height: auto; margin: 0; opacity: 0;
+  cursor: pointer; z-index: 2; appearance: none; -webkit-appearance: none; background: transparent; touch-action: none; }
+.asl-slider-input::-webkit-slider-thumb { -webkit-appearance: none; width: 1.2em; height: 2.6em; }
+.asl-slider-input::-moz-range-thumb { width: 1.2em; height: 2.6em; border: 0; }
+.asl-slider-input:focus-visible { opacity: 0; }
+.asl-slider-scale:has(.asl-slider-input:focus-visible) { outline: 2px solid var(--asl-pc); outline-offset: 0.3em; border-radius: 0.2em; }
+.asl-slider-still .asl-slider-knob, .asl-slider-still .asl-slider-play { display: none; }
+@media (prefers-reduced-motion: reduce) { .asl-slider-knob { transition: none; } }
+.asl-slider-play {
+  flex: none; font-size: inherit; width: 1.5em; height: 1.5em; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 2px solid var(--asl-pc, var(--asl-accent)); background: transparent; display: inline-flex; align-items: center; justify-content: center;
+}
+.asl-play-icon { width: 0; height: 0; margin-left: 0.15em; border-style: solid;
+  border-width: 0.32em 0 0.32em 0.52em; border-color: transparent transparent transparent var(--asl-pc, var(--asl-accent)); }
+.asl-playing .asl-play-icon { width: 0.42em; height: 0.6em; margin: 0; border-width: 0 0.14em;
+  border-color: var(--asl-pc, var(--asl-accent)); box-sizing: border-box; }
+
+/* ---- debug aid: region outlines, shown with ?debug in the URL ------------- */
+.asl-region-guide {
+  position: absolute; box-sizing: border-box; border: 2px dashed var(--asl-accent); opacity: 0.55;
+  pointer-events: none; z-index: 1; font: 18px var(--asl-mono); color: var(--asl-accent); padding: 4px 8px;
+}
+
+/* ---- navigation UI (05-nav.js) -------------------------------------------- */
+.asl-nav-controls, .asl-box-ui { color: var(--asl-accent); }
+.asl-nav-progress { color: var(--asl-accent); height: 4px; }
+.asl-nav-number { color: var(--asl-muted); font-family: var(--asl-font); font-size: 18px; }
+
+/* ---- scientific theme: rules that are more than variables ---------------- */
+.asl-scientific .asl-item:has(> .asl-h1) { width: calc(100% - 2 * var(--asl-m)); }   /* the rule spans the slide */
+.asl-scientific .asl-h1 { font-weight: 400; font-size: 1.42em; letter-spacing: 0; color: var(--asl-accent); }
+.asl-scientific .asl-h1::after {                     /* hairline across the slide, accent at the left */
+  width: 100%; height: 2px; margin-top: 0.22em; border-radius: 0;
+  background: linear-gradient(to right, var(--asl-accent) 0 2.6em, var(--asl-rule) 2.6em);
+}
+.asl-scientific .asl-subtitle { font-family: var(--asl-title-font); color: var(--asl-muted); }
+.asl-scientific .asl-text { line-height: 1.4; }
+.asl-scientific .asl-text strong { font-weight: 700; }
+.asl-scientific .asl-text li::marker { font-size: 0.9em; }
+.asl-scientific .asl-text ul > li { list-style-type: "\25AA\2002"; }   /* small square, as in beamer */
+.asl-scientific .asl-text ul ul > li { list-style-type: "\2013\2002"; }
+.asl-scientific .asl-text code { border-radius: 2px; font-size: 0.92em; }
+.asl-scientific .asl-text pre, .asl-scientific .asl-text .asl-md-code { border-radius: 2px; }
+.asl-scientific .asl-caption { font-style: italic; }
+.asl-scientific .asl-code-box .asl-src {
+  border-radius: 0; border: 1px solid var(--asl-rule); border-left: 3px solid var(--asl-accent);
+}
+.asl-scientific .asl-code-file {
+  font-family: var(--asl-title-font); border: 1px solid var(--asl-rule); border-bottom: 0;
+  border-left: 3px solid var(--asl-accent);
+}
+.asl-scientific .asl-code-file + .asl-src { border-top-style: dotted; }
+.asl-scientific .asl-mark { font-family: var(--asl-title-font); font-weight: 700; }
+.asl-scientific .asl-colorbar { font-family: var(--asl-font); }
+.asl-scientific .asl-cb-grad { border-radius: 0; }
+.asl-scientific .asl-nav-progress { height: 2px; }
+.asl-scientific .asl-nav-number { font-family: var(--asl-title-font); font-size: 20px; }
+
+/* ---- MathJax (themes with their own math font): spacing as with KaTeX ---- */
+.asl-deck mjx-container[jax="SVG"] { color: inherit; }
+.asl-deck mjx-container[jax="SVG"][display="true"] { margin: 0.5em 0; }
+.asl-deck .asl-latex mjx-container[jax="SVG"][display="true"],
+.asl-deck .asl-dv mjx-container[jax="SVG"][display="true"] { margin: 0; }
+.asl-deck .asl-block-body mjx-container[jax="SVG"][display="true"] { margin: 0.35em 0; }
+.asl-deck mjx-container[jax="SVG"] > svg { overflow: visible; }
+
+/* ---- formulas typeset by LaTeX (meta.math: tex, web/tex.py): 10pt formulas, 1em = 10pt ---- */
+.asl-tex { font-size: var(--asl-tex-scale, 1.21em); line-height: 0; white-space: nowrap; color: inherit; }
+.asl-tex > svg { overflow: visible; display: inline; }
+.asl-tex-display { display: block; text-align: center; margin: 0.5em 0; line-height: 1; }
+
+/* ---- code (web/code.py): highlighted listing, line numbers, focus and annotations ---- */
+.asl-code-box { font-size: 1em; line-height: 1.3; }
+.asl-code-box.asl-annos-right { display: flex; gap: 0.9em; align-items: flex-start; }
+.asl-code-main { min-width: 0; flex: 1 1 auto; }
+.asl-code-file {
+  font-family: var(--asl-mono); font-size: 0.55em; color: var(--asl-muted);
+  padding: 0.25em 0.9em; border-bottom: 1px solid var(--asl-rule);
+}
+.asl-code-box .asl-src {
+  position: relative; margin: 0; padding: 0.55em 0.9em; border-radius: 8px; overflow: auto;
+  font-family: var(--asl-mono); font-size: 0.7em; line-height: 1.45; text-align: left;
+  background: var(--asl-code-bg); scrollbar-width: thin;
+}
+.asl-code-file + .asl-src { border-top-left-radius: 0; border-top-right-radius: 0; }
+.asl-code-box .asl-src code { font-family: inherit; background: none; padding: 0; }
+.asl-line { display: block; white-space: pre; transition: opacity .3s ease; }
+.asl-ln-num {
+  display: inline-block; min-width: 2.2em; padding-right: 1em; text-align: right;
+  opacity: 0.45; user-select: none;
+}
+.asl-code.asl-focus .asl-line:not(.asl-hl) { opacity: 0.28; }
+.asl-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.35em; height: 1.35em; margin-left: 0.7em; padding: 0 0.2em; border-radius: 0.7em;
+  background: var(--asl-accent); color: var(--asl-bg); font-family: var(--asl-font);
+  font-size: 0.78em; font-weight: 700; vertical-align: 0.05em; user-select: none;
+}
+.asl-annos { list-style: none; margin: 0.45em 0 0; padding: 0; font-size: 0.8em; }
+.asl-annos-right .asl-annos { margin: 0; flex: 0 0 34%; }
+.asl-annos li { display: flex; gap: 0.55em; align-items: baseline; margin: 0.25em 0; transition: opacity .3s ease; }
+.asl-annos li .asl-mark { margin-left: 0; flex: none; font-size: 0.85em; }
+.asl-annos li p { margin: 0; }
+.asl-code.asl-annos-focus .asl-annos li:not(.asl-on) { opacity: 0.35; }
+
+/* ==========================================================================
+   Templates: the fonts of TeXmacs, each with its math font (web/page.py embeds
+   the families of THEME_FONTS and, but for classic, MathJax with the font of
+   THEME_MATH). Variables first, then the few rules each needs.
+   ========================================================================== */
+.asl-classic {
+  --asl-bg: #ffffff; --asl-fg: #1d1f23; --asl-muted: #5c6370; --asl-accent: #1f4e8c; --asl-rule: #d3d8de;
+  --asl-code-bg: #eef2f7;
+  --asl-font: "CMU Serif", "Latin Modern Roman", "Computer Modern Serif", serif;
+  --asl-title-font: "Latin Modern Sans", "CMU Sans Serif", "Helvetica Neue", sans-serif;
+  --asl-mono: "CMU Typewriter Text", "Latin Modern Mono", monospace;
+  --asl-plot-1: #1f4e8c; --asl-plot-2: #b03a2e; --asl-plot-3: #2e7d4f;
+  --asl-plot-4: #c06a14; --asl-plot-5: #6b3fa0; --asl-plot-6: #0f7c8c;
+}
+.asl-pagella {
+  --asl-bg: #fbfaf7; --asl-fg: #22281f; --asl-muted: #62695c; --asl-accent: #2f5d4f; --asl-rule: #dcdfd6;
+  --asl-code-bg: #edf1ec;
+  --asl-font: "TeX Gyre Pagella", "Palatino Linotype", Palatino, "Book Antiqua", serif;
+  --asl-mono: "DejaVu Sans Mono", Menlo, monospace;
+  --asl-plot-1: #2f5d4f; --asl-plot-2: #9a6b1f; --asl-plot-3: #6b4c8a;
+  --asl-plot-4: #b0413e; --asl-plot-5: #2c6e9b; --asl-plot-6: #7a7a2a;
+}
+.asl-pagella-night {
+  --asl-bg: #0f1a2b; --asl-fg: #ece6d6; --asl-muted: #a7a08f; --asl-accent: #d9b45f; --asl-rule: #26354d;
+  --asl-code-bg: #18263d;
+  --asl-font: "TeX Gyre Pagella", "Palatino Linotype", Palatino, "Book Antiqua", serif;
+  --asl-mono: "DejaVu Sans Mono", Menlo, monospace;
+  --asl-plot-1: #d9b45f; --asl-plot-2: #7fb3d5; --asl-plot-3: #e07a5f;
+  --asl-plot-4: #8fc79a; --asl-plot-5: #c39bd3; --asl-plot-6: #6fd0c8;
+}
+.asl-journal {
+  --asl-bg: #ffffff; --asl-fg: #141820; --asl-muted: #596273; --asl-accent: #0b4f8a; --asl-rule: #d4dae2;
+  --asl-code-bg: #f1f4f8;
+  --asl-font: "TeX Gyre Termes", "Times New Roman", Times, serif;
+  --asl-title-font: "TeX Gyre Heros", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --asl-mono: "DejaVu Sans Mono", Menlo, monospace;
+  --asl-plot-1: #0b4f8a; --asl-plot-2: #c0392b; --asl-plot-3: #2e7d4f;
+  --asl-plot-4: #d68910; --asl-plot-5: #6c3483; --asl-plot-6: #148f99;
+}
+.asl-chalkboard {
+  --asl-bg: #1f3b31; --asl-fg: #f2eedf; --asl-muted: #b8c2b2; --asl-accent: #f2d16b; --asl-rule: #3a5a4d;
+  --asl-code-bg: #284a3e;
+  --asl-font: "TeX Gyre Schola", "Century Schoolbook", "New Century Schoolbook", serif;
+  --asl-mono: "DejaVu Sans Mono", Menlo, monospace;
+  --asl-plot-1: #f2d16b; --asl-plot-2: #f29e8e; --asl-plot-3: #9fd3e6;
+  --asl-plot-4: #b5e48c; --asl-plot-5: #d0a9f5; --asl-plot-6: #f6b26b;
+}
+.asl-stix {
+  --asl-bg: #ffffff; --asl-fg: #121417; --asl-muted: #5a6268; --asl-accent: #00777a; --asl-rule: #d6dcdc;
+  --asl-code-bg: #eef6f6;
+  --asl-font: "STIX Two Text", "STIX Two", "Times New Roman", serif;
+  --asl-mono: "DejaVu Sans Mono", Menlo, monospace;
+  --asl-plot-1: #00777a; --asl-plot-2: #b5442c; --asl-plot-3: #4a5bb5;
+  --asl-plot-4: #c08a12; --asl-plot-5: #7b3f8c; --asl-plot-6: #2e8b57;
+}
+.asl-metropolis {
+  --asl-bg: #fafafa; --asl-fg: #23373b; --asl-muted: #5f7177; --asl-accent: #eb811b; --asl-rule: #d7dee0;
+  --asl-code-bg: #e9eef0; --asl-band: #23373b;
+  --asl-font: "Fira Sans", "Open Sans", "Helvetica Neue", sans-serif;
+  --asl-mono: "Fira Mono", Menlo, monospace;
+  --asl-plot-1: #eb811b; --asl-plot-2: #23373b; --asl-plot-3: #14b03d;
+  --asl-plot-4: #2a7ab0; --asl-plot-5: #b8312f; --asl-plot-6: #8e44ad;
+}
+.asl-observatory {
+  --asl-bg: #0b0e14; --asl-fg: #dfe6ee; --asl-muted: #8794a6; --asl-accent: #4cc9f0; --asl-accent-2: #f72585;
+  --asl-rule: #1f2733; --asl-code-bg: #151b26;
+  --asl-font: "Fira Sans", "Open Sans", "Helvetica Neue", sans-serif;
+  --asl-mono: "Fira Mono", Menlo, monospace;
+  --asl-plot-1: #4cc9f0; --asl-plot-2: #f72585; --asl-plot-3: #b8f25c;
+  --asl-plot-4: #ffd166; --asl-plot-5: #9d7cff; --asl-plot-6: #ff8c42;
+}
+.asl-libertinus {
+  --asl-bg: #fdfcfb; --asl-fg: #241a1f; --asl-muted: #6c5e64; --asl-accent: #7a1f3d; --asl-rule: #e3d9dd;
+  --asl-code-bg: #f5edf0;
+  --asl-font: "Libertinus Serif", "Linux Libertine O", "Linux Libertine", serif;
+  --asl-title-font: "Libertinus Sans", "Linux Biolinum O", "Linux Biolinum", sans-serif;
+  --asl-mono: "Libertinus Mono", "DejaVu Sans Mono", monospace;
+  --asl-plot-1: #7a1f3d; --asl-plot-2: #2f5e8c; --asl-plot-3: #b07d1a;
+  --asl-plot-4: #3d7a4a; --asl-plot-5: #6a4c93; --asl-plot-6: #c0582b;
+}
+/* 3D labels in the text font of the template */
+.asl-classic, .asl-pagella, .asl-pagella-night, .asl-journal, .asl-chalkboard, .asl-stix, .asl-metropolis,
+.asl-observatory, .asl-libertinus { --asl-label-font: var(--asl-font); }
+
+/* titles that span the slide over a hairline (beamer and journal style) */
+.asl-classic .asl-item:has(> .asl-h1), .asl-journal .asl-item:has(> .asl-h1),
+.asl-stix .asl-item:has(> .asl-h1), .asl-libertinus .asl-item:has(> .asl-h1) { width: calc(100% - 2 * var(--asl-m)); }
+.asl-classic .asl-h1::after, .asl-journal .asl-h1::after, .asl-stix .asl-h1::after, .asl-libertinus .asl-h1::after {
+  width: 100%; height: 2px; margin-top: 0.22em; border-radius: 0;
+  background: linear-gradient(to right, var(--asl-accent) 0 2.6em, var(--asl-rule) 2.6em);
+}
+.asl-classic .asl-h1 { font-weight: 700; letter-spacing: 0; }
+.asl-journal .asl-h1 { font-weight: 700; letter-spacing: -0.005em; }
+.asl-journal .asl-h1::after { background: var(--asl-fg); height: 1.5px; }
+.asl-stix .asl-h1, .asl-libertinus .asl-h1 { font-weight: 700; letter-spacing: 0; }
+.asl-stix .asl-h1::after { background: var(--asl-rule); }
+
+/* Palatino titles in roman weight with a short rule; small caps for subtitles */
+.asl-pagella .asl-h1, .asl-pagella-night .asl-h1 { font-weight: 400; letter-spacing: 0.005em; font-size: 1.36em; }
+.asl-pagella .asl-h1::after, .asl-pagella-night .asl-h1::after { width: 3.2em; height: 0.05em; }
+.asl-pagella .asl-subtitle, .asl-pagella-night .asl-subtitle { font-variant: small-caps; letter-spacing: 0.06em; color: var(--asl-accent); }
+
+/* chalkboard: a chalk underline */
+.asl-chalkboard .asl-h1 { font-weight: 400; text-decoration: underline wavy var(--asl-accent); text-decoration-thickness: 0.045em; text-underline-offset: 0.2em; }
+.asl-chalkboard .asl-h1::after { display: none; }
+
+/* metropolis: the title in a dark band across the top of the slide, with an accent line */
+.asl-metropolis .asl-h1 { position: relative; font-weight: 400; color: var(--asl-bg); letter-spacing: 0; }
+.asl-metropolis .asl-h1::before {
+  content: ""; position: absolute; z-index: -1; left: -100vmax; right: -100vmax; top: -100vmax; bottom: -0.3em;
+  background: var(--asl-band);
+}
+.asl-metropolis .asl-h1::after {
+  position: absolute; left: -100vmax; bottom: -0.36em; width: calc(100vmax + 7em); height: 0.07em; margin: 0;
+  border-radius: 0;
+}
+.asl-metropolis .asl-item:has(> .asl-h1) { z-index: 0; }
+
+/* observatory: light titles with a two-color rule */
+.asl-observatory .asl-h1 { font-weight: 300; letter-spacing: 0; font-size: 1.4em; }
+.asl-observatory .asl-h1::after { background: linear-gradient(to right, var(--asl-accent), var(--asl-accent-2)); width: 3em; height: 0.06em; }
+
+/* bullets */
+.asl-classic .asl-text ul > li, .asl-metropolis .asl-text ul ul > li { list-style-type: "\25AA\2002"; }
+.asl-metropolis .asl-text ul > li, .asl-observatory .asl-text ul > li { list-style-type: "\25B8\2002"; }
+.asl-journal .asl-text ul > li, .asl-stix .asl-text ul > li { list-style-type: "\2022\2002"; }
+.asl-pagella .asl-text ul > li, .asl-pagella-night .asl-text ul > li, .asl-chalkboard .asl-text ul > li,
+.asl-libertinus .asl-text ul > li { list-style-type: "\2013\2002"; }
+.asl-classic .asl-text strong, .asl-journal .asl-text strong, .asl-stix .asl-text strong,
+.asl-libertinus .asl-text strong, .asl-pagella .asl-text strong, .asl-pagella-night .asl-text strong,
+.asl-chalkboard .asl-text strong { font-weight: 700; }
+.asl-metropolis .asl-text strong, .asl-observatory .asl-text strong { font-weight: 600; }
+
+/* blocks: beamer (title band), rule (left rule, italic title), frame (outline), shade (tinted) */
+.asl-classic .asl-block-box, .asl-metropolis .asl-block-box {
+  border-left: 0; border-radius: 0.2em; padding-top: 0; overflow: hidden;
+  background: color-mix(in srgb, var(--asl-blk) 8%, var(--asl-bg));
+}
+.asl-classic .asl-block-title, .asl-metropolis .asl-block-title {
+  background: var(--asl-blk); color: #ffffff; margin: 0 -0.8em 0.4em; padding: 0.22em 0.8em;
+}
+.asl-classic .asl-block-result, .asl-metropolis .asl-block-result { border: 0; }
+.asl-pagella .asl-block-box, .asl-stix .asl-block-box, .asl-libertinus .asl-block-box {
+  background: transparent; border-radius: 0; border-left-width: 0.12em;
+}
+.asl-pagella .asl-block-title, .asl-stix .asl-block-title, .asl-libertinus .asl-block-title { font-style: italic; font-weight: 400; }
+.asl-pagella-night .asl-block-box, .asl-chalkboard .asl-block-box, .asl-observatory .asl-block-box {
+  background: transparent; border: 0.05em solid var(--asl-blk); border-radius: 0.3em;
+}
+.asl-pagella-night .asl-block-title, .asl-chalkboard .asl-block-title, .asl-observatory .asl-block-title {
+  font-variant: small-caps; letter-spacing: 0.04em; font-weight: 400;
+}
+.asl-journal .asl-block-box { border-left: 0; border-radius: 0.15em; background: color-mix(in srgb, var(--asl-blk) 10%, var(--asl-bg)); }
+
+/* captions, slide numbers and code boxes */
+.asl-classic .asl-caption, .asl-pagella .asl-caption, .asl-pagella-night .asl-caption, .asl-journal .asl-caption,
+.asl-stix .asl-caption, .asl-libertinus .asl-caption, .asl-chalkboard .asl-caption { font-style: italic; }
+.asl-classic .asl-nav-number, .asl-journal .asl-nav-number, .asl-libertinus .asl-nav-number { font-family: var(--asl-title-font); }
+.asl-classic .asl-code-box .asl-src, .asl-journal .asl-code-box .asl-src, .asl-stix .asl-code-box .asl-src,
+.asl-libertinus .asl-code-box .asl-src { border-radius: 2px; }
+.asl-metropolis .asl-nav-progress { height: 3px; }
+
+/* ---- QR codes (qr items) ---- */
+.asl-qr-code svg { display: block; width: 100%; height: auto; background: #fff; border-radius: 0.15em; }
+.asl-qr-code a { display: block; }
+.asl-qr-note { font-size: 0.42em; color: var(--asl-muted); margin-top: 0.3em; line-height: 1.25; }
+.asl-qr-note:empty { display: none; }
+
+/* ---- the augmented-reality page of a scene (?ar=, 33-ar.js) ---- */
+body.asl-ar-page { overflow: hidden; }
+.asl-ar-page .asl-deck, .asl-ar-page .asl-slides, .asl-ar-page section.present,
+.asl-ar-page section.present > .asl-stage { transform: none !important; perspective: none !important; }
+.asl-ar-page section.present > :not(.asl-stage), .asl-ar-page .asl-stage > :not(.asl-ar-scene),
+.asl-ar-page .asl-nav-ui { display: none !important; }
+.asl-ar-page .asl-ar-scene {
+  position: fixed !important; left: 0 !important; top: 0 !important; width: 100vw !important; height: 100vh !important;
+  transform: none !important; translate: none !important; rotate: none !important; scale: none !important;
+  margin: 0 !important; opacity: 1 !important; visibility: visible !important; z-index: 1;
+}
+.asl-ar-ui {
+  position: fixed; inset: 0; z-index: 20; pointer-events: none; color: var(--asl-fg);
+  font: 16px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.asl-ar-top { position: absolute; left: 0; right: 0; top: 0; padding: 14px 18px; }
+.asl-ar-title { font-size: 19px; font-weight: 600; }
+.asl-ar-status { font-size: 14px; opacity: 0.85; margin-top: 4px; }
+.asl-ar-panel {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 18px 22px; pointer-events: auto;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.asl-ar-control { display: grid; grid-template-columns: minmax(2.5em, auto) 1fr 4.2em; align-items: center; gap: 10px; }
+.asl-ar-control input { width: 100%; accent-color: var(--asl-accent); }
+.asl-ar-value { text-align: right; font-variant-numeric: tabular-nums; }
+.asl-ar-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.asl-ar-buttons button {
+  font: inherit; padding: 10px 18px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--asl-accent); color: #fff;
+}
+.asl-ar-buttons button[hidden] { display: none; }
+.asl-ar-ui .asl-three-labels { position: absolute; inset: 0; text-shadow: 0 0 3px rgba(0, 0, 0, 0.6); }
+/* in the session the overlay floats over the camera image */
+.asl-ar-live { color: #fff; }
+.asl-ar-live .asl-ar-top { background: linear-gradient(rgba(0, 0, 0, 0.55), transparent); }
+.asl-ar-live .asl-ar-panel { background: linear-gradient(transparent, rgba(0, 0, 0, 0.6)); }
+.asl-ar-error { padding: 24px; pointer-events: auto; }
+
+/* ---- questions (ask, 0.70; web/ask.py, runtime/41-ask.js) */
+.asl-ask {
+  --asl-ask-c: var(--asl-accent);
+  box-sizing: border-box; font-size: 0.78em; line-height: 1.38; padding: 0.6em 0.85em 0.7em;
+  border: 0.06em solid color-mix(in srgb, var(--asl-fg) 22%, transparent); border-radius: 0.35em;
+  background: color-mix(in srgb, var(--asl-bg) 88%, var(--asl-fg) 4%);
+}
+.asl-ask-band { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em 1em; padding: 0.45em 0.85em; }
+.asl-ask-band .asl-ask-head { flex: 1 1 40%; margin: 0; }
+.asl-ask-band .asl-ask-options { display: flex; flex-wrap: wrap; gap: 0.2em 0.9em; margin: 0; }
+.asl-ask-band .asl-ask-actions, .asl-ask-band .asl-ask-verdict, .asl-ask-band .asl-ask-tip { margin: 0; }
+.asl-ask-head { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25em; margin-bottom: 0.45em; }
+.asl-ask-badge {
+  font-size: 0.72em; padding: 0.08em 0.6em; border-radius: 0.3em; letter-spacing: 0.01em;
+  color: var(--asl-ask-c); background: color-mix(in srgb, var(--asl-ask-c) 15%, transparent);
+}
+.asl-ask-prompt > :first-child { margin-top: 0; }
+.asl-ask-prompt > :last-child { margin-bottom: 0; }
+.asl-ask-prompt p { margin: 0 0 0.3em; }
+.asl-ask-options { display: flex; flex-direction: column; gap: 0.18em; margin: 0.2em 0 0.4em; }
+.asl-ask-option {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.45em; cursor: pointer; padding: 0.12em 0.35em;
+  border-radius: 0.25em; border: 0.06em solid transparent;
+}
+.asl-ask-option:hover { background: color-mix(in srgb, var(--asl-fg) 6%, transparent); }
+.asl-ask-option input { accent-color: var(--asl-ask-c); margin: 0; width: 0.75em; height: 0.75em; flex: none; transform: translateY(0.06em); }
+.asl-ask-why { flex-basis: 100%; font-size: 0.85em; color: var(--asl-muted); padding-left: 1.4em; }
+.asl-ask-option.asl-is-right { border-color: var(--asl-plot-4); background: color-mix(in srgb, var(--asl-plot-4) 12%, transparent); }
+.asl-ask-option.asl-is-wrong { border-color: var(--asl-plot-3); background: color-mix(in srgb, var(--asl-plot-3) 10%, transparent); }
+.asl-ask-number { display: flex; align-items: baseline; gap: 0.4em; margin: 0.2em 0 0.45em; }
+.asl-ask-input {
+  font: inherit; color: var(--asl-fg); width: 6em; padding: 0.15em 0.4em; border-radius: 0.25em;
+  border: 0.06em solid color-mix(in srgb, var(--asl-fg) 35%, transparent); background: transparent;
+}
+.asl-ask-input:focus-visible, .asl-ask button:focus-visible { outline: 2px solid var(--asl-ask-c); outline-offset: 0.15em; }
+.asl-ask-unit, .asl-ask-tip { color: var(--asl-muted); }
+.asl-ask-tip { font-size: 0.85em; margin: 0 0 0.45em; }
+.asl-ask-actions { display: flex; gap: 0.5em; align-items: center; }
+.asl-ask button {
+  font: inherit; font-size: 0.85em; padding: 0.15em 0.8em; border-radius: 0.3em; cursor: pointer;
+  color: var(--asl-ask-c); background: transparent; border: 0.08em solid var(--asl-ask-c);
+}
+.asl-ask button.asl-ask-hintbtn { border-color: transparent; color: var(--asl-muted); text-decoration: underline; padding: 0.15em 0.2em; }
+.asl-ask-hint { font-size: 0.85em; color: var(--asl-muted); margin-top: 0.35em; }
+.asl-ask-verdict { margin-top: 0.4em; font-size: 0.88em; padding: 0.2em 0.5em; border-radius: 0.25em; }
+.asl-ask-verdict.asl-v-right { color: var(--asl-plot-4); background: color-mix(in srgb, var(--asl-plot-4) 12%, transparent); }
+.asl-ask-verdict.asl-v-wrong { color: var(--asl-plot-3); background: color-mix(in srgb, var(--asl-plot-3) 10%, transparent); }
+.asl-ask-verdict.asl-v-saved, .asl-ask-verdict.asl-v-wait { color: var(--asl-muted); background: color-mix(in srgb, var(--asl-fg) 6%, transparent); }
+.asl-ask.asl-done .asl-ask-actions { display: none; }
+.asl-ask-again { margin-left: 0.4em; }
+.asl-ask-solution { color: var(--asl-plot-4); font-variant-numeric: tabular-nums; }
+.asl-ask.asl-nudge { animation: asl-ask-nudge 0.4s; }
+@keyframes asl-ask-nudge { 25% { translate: -0.3em 0; } 75% { translate: 0.3em 0; } }
+@media (prefers-reduced-motion: reduce) { .asl-ask.asl-nudge { animation: none; } }
+.asl-plot.asl-ask-placing { cursor: crosshair; }
+.asl-ask-mark { fill: none; stroke: var(--asl-plot-3); stroke-width: 3; }
+.asl-ask-mark-label { fill: var(--asl-plot-3); }
+.asl-ask-truth { fill: var(--asl-plot-4); }
+.asl-ask-truth-label { fill: var(--asl-plot-4); }
+.asl-ask-gap { stroke: var(--asl-muted); stroke-width: 2; stroke-dasharray: 5 5; fill: none; }
+
+/* ---- numbers dragged in formulas (\vary) and computed (\show): 42-vary.js ----
+   The «número con regla»: digits in the parameter's color over a rule that says where the value
+   sits in its range; --z (0 far, 1 on it) zooms number and rule as the pointer comes near. */
+.asl-vary-on { --z: 0; --u: 50%; position: relative; display: inline-block; color: var(--vary, var(--asl-accent));
+  cursor: ew-resize; touch-action: none; user-select: none; -webkit-user-select: none; outline: none;
+  font-variant-numeric: tabular-nums; z-index: calc(1 + var(--z)); }
+/* Any CSS transform (even `none`) would replace an SVG group's own `transform` attribute, its place
+   in a MathJax or LaTeX formula: there the box laid over it (.asl-vary-svgbox) does the zoom. */
+.asl-vary-on:not(g) { transform: scale(calc(1 + 0.3 * var(--z))); transform-origin: 50% 65%; transition: transform .14s ease-out; }
+.asl-vary-on::before { content: ""; position: absolute; inset: -0.45em -0.35em -0.6em; }
+.asl-vary-on:focus-visible { outline: 0.06em solid var(--vary, var(--asl-accent)); outline-offset: 0.18em; border-radius: 0.08em; }
+.asl-vary-rule, .asl-vary-ext { position: absolute; left: 0; right: 0; pointer-events: auto; cursor: pointer; }
+.asl-vary-rule { bottom: -0.26em; height: 0.36em; display: flex; align-items: center; left: 50%; right: auto;
+  width: max(100%, 1.4em); transform: translateX(-50%); }
+.asl-vary-track { position: relative; flex: 1; height: calc(0.07em + 0.03em * var(--z)); border-radius: 0.05em;
+  background: color-mix(in srgb, var(--vary, var(--asl-accent)) 28%, transparent); }
+.asl-vary-fill { position: absolute; left: 0; top: 0; bottom: 0; width: var(--u); border-radius: inherit; background: var(--vary, var(--asl-accent)); }
+.asl-vary-dot { position: absolute; top: 50%; left: var(--u); width: calc(0.2em + 0.16em * var(--z)); height: calc(0.2em + 0.16em * var(--z));
+  transform: translate(-50%, -50%); border-radius: 50%; background: var(--vary, var(--asl-accent));
+  box-shadow: 0 0 0 0.06em var(--asl-bg), 0 0 0 calc(0.06em + 0.16em * var(--z)) color-mix(in srgb, var(--vary, var(--asl-accent)) calc(25% * var(--z)), transparent);
+  transition: width .14s ease-out, height .14s ease-out; }
+.asl-vary-ext { display: none; top: 100%; margin-top: 0.42em; left: 50%; right: auto; width: 22em; transform: translateX(-50%);
+  align-items: center; gap: 0.3em; font-size: 0.42em; color: var(--asl-muted); white-space: nowrap; font-family: var(--asl-font, inherit); }
+.asl-vary-ext .asl-vary-track { height: 0.22em; min-width: 12em; }
+.asl-vary-ext .asl-vary-dot { width: 0.9em; height: 0.9em; }
+.asl-vary-drag > .asl-vary-ext { display: flex; }
+.asl-vary-drag > .asl-vary-rule { visibility: hidden; }
+g.asl-vary-on { display: inline; }
+g.asl-vary-on::before { content: none; }
+.asl-vary-svgbox { --z: 0; --u: 50%; position: absolute; pointer-events: auto; cursor: ew-resize; touch-action: none;
+  transform: scale(calc(1 + 0.3 * var(--z))); transform-origin: 50% 65%; transition: transform .14s ease-out; }
+.asl-vary-svgbox::before { content: ""; position: absolute; inset: -0.45em -0.35em -0.6em; }
+[data-mk].asl-mk-vary { color: var(--mk, var(--asl-accent)); }
+g[data-mk].asl-mk-vary { fill: var(--mk, var(--asl-accent)); }
+[data-show] { font-variant-numeric: tabular-nums; }
+.asl-vary-label { position: absolute; line-height: 1; pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+body.asl-varying, body.asl-varying * { cursor: ew-resize !important; }
+@media (prefers-reduced-motion: reduce) { .asl-vary-on:not(g), .asl-vary-svgbox { transform: none; transition: none; } }
+
+/* ---- TikZ pictures (46-tikz.js) ----
+   TikZ's 10 pt are one em of the item, so its text matches the slide's; what appears at a step
+   fades in; the studio's handles sit on the points the code can move. */
+.asl-tikz-box { color: inherit; line-height: 0; position: relative; }
+.asl-tikz-labels { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }   /* the svg is the box's first block */
+.asl-tikz-label { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.asl-tikz-box svg.asl-tikz-svg { display: block; overflow: visible; }
+.asl-tikz-fit svg.asl-tikz-svg { width: 100%; height: auto; }
+.asl-tikz-new { animation: asl-tikz-in .45s ease-out both; }
+@keyframes asl-tikz-in { from { opacity: 0; } to { opacity: 1; } }
+.asl-tikz-error { line-height: 1.3; font-size: 0.45em; color: #c0392b; white-space: pre-wrap; max-width: 30em; }
+.asl-tikz-handle { fill: var(--asl-bg, #fff); stroke: var(--asl-accent, #2a7ab0); stroke-width: 1.2; cursor: grab;
+  vector-effect: non-scaling-stroke; pointer-events: all; }
+.asl-tikz-handle.asl-tikz-node { fill: none; stroke-dasharray: 2 2; opacity: .7; }   /* a node: over its text */
+.asl-tikz-handle:hover, .asl-tikz-dragging { fill: var(--asl-accent, #2a7ab0); cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) { .asl-tikz-new { animation: none; } }
+
+/* tables (0.77, the `table` item): the look of LaTeX's booktabs, rules above, below and under the header */
+
+.asl-table-grid {
+  border-collapse: collapse; margin: 0; font-variant-numeric: tabular-nums; line-height: 1.25;
+  border-top: 0.09em solid var(--asl-fg); border-bottom: 0.09em solid var(--asl-fg);
+}
+.asl-table-grid thead th { border-bottom: 0.05em solid var(--asl-fg); font-weight: normal; vertical-align: bottom; }
+.asl-table-grid th, .asl-table-grid td { padding: 0.22em 0.7em; text-align: left; white-space: nowrap;
+  transition: background-color 0.4s, opacity 0.4s, box-shadow 0.4s; }
+.asl-table-grid thead th { padding-top: 0.35em; padding-bottom: 0.3em; }
+.asl-table-grid tbody tr:first-child td { padding-top: 0.4em; }
+.asl-table-grid tbody tr:last-child td { padding-bottom: 0.4em; }
+.asl-table-grid .asl-num { text-align: right; }
+.asl-table-unit { display: block; font-size: 0.72em; color: var(--asl-muted); }
+.asl-table-grid tr { transition: opacity 0.45s; }
+.asl-table-grid tr.asl-row-off { opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0s linear 0.3s; }
+.asl-table-grid .asl-hl { background: color-mix(in srgb, var(--asl-accent) 22%, transparent); }
+.asl-table-grid .asl-hl[data-heat] { box-shadow: inset 0 0 0 0.14em var(--asl-accent); }
+.asl-table-grid.asl-focus th:not(.asl-on), .asl-table-grid.asl-focus td:not(.asl-on) { opacity: 0.28; }
+.asl-table-grid .asl-cell { transition: opacity 0.4s; }
+.asl-table-grid .asl-cell-hidden .asl-cell { opacity: 0; }
+.asl-table-box { position: absolute; border: 0.1em solid var(--asl-accent); border-radius: 0.2em; pointer-events: none;
+  box-sizing: border-box; }
+.asl-table .asl-caption { margin-top: 0.4em; }
+
+/* subplots (0.77.2): the figure's common titles and the panels' letters */
+.asl-subplots-xlabel, .asl-subplots-ylabel { position: absolute; white-space: nowrap; line-height: 1.1; color: var(--asl-fg);
+  font-size: 0.8em; pointer-events: none; }
+.asl-subplots-xlabel { transform: translate(-50%, 0); }
+.asl-subplots-ylabel { transform: translate(-50%, -50%) rotate(-90deg); }
+.asl-plot-letter { position: absolute; line-height: 1; color: var(--asl-fg); pointer-events: none; white-space: nowrap; }
+.asl-plot-pyx .asl-plot-letter { font-family: KaTeX_Main, "Latin Modern Roman", "CMU Serif", serif; }
+.asl-subplots-pyx .asl-subplots-xlabel, .asl-subplots-pyx .asl-subplots-ylabel { font-family: KaTeX_Main, "Latin Modern Roman", "CMU Serif", serif; }
+
+/* citations (0.78.1, web/cite.py): numbers in the text and the list of references */
+.asl-cite { white-space: nowrap; }
+.asl-refs { margin: 0; padding: 0; list-style: none; font-size: 0.72em; line-height: 1.3; column-gap: 1.6em; }
+.asl-refs li { margin: 0 0 0.35em; padding-left: 2.1em; text-indent: -2.1em; break-inside: avoid; }
+.asl-refs .asl-ref-n { display: inline-block; min-width: 1.9em; text-indent: 0; color: var(--asl-muted); }
+.asl-refs a { color: inherit; text-decoration: none; }
+.asl-refs i { font-style: italic; }            /* the reset of deck.css sets font: inherit */
+.asl-refs b { font-weight: 700; }
+.asl-refs a:hover { text-decoration: underline; }

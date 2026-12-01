@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="asyslides-poster" content="{&quot;w&quot;: 841.0, &quot;h&quot;: 1189.0}">
+<title>Magnetic-field-assisted cat states in a QD micropillar</title>
+<style>
+/* The poster page (poster.py): boxes in frames, placed for the screen, the phone or the paper. */
+html, body { margin: 0; padding: 0; background: var(--paper, #e4e7eb); }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.poster { position: relative; box-sizing: border-box; --k: 1; }
+.poster-web .poster { margin: 16px auto; }
+/* the frame of a box comes from the poster's style (poster.py STYLES): radius, border and shadow in mm,
+   and a bar on top in the box's colour; border and bar are drawn over the frame, so the box keeps its size */
+.poster-part { position: absolute; overflow: hidden; box-sizing: border-box; background: transparent;
+               border-radius: calc(var(--k) * var(--frame-r, 2.4) * 1px); }
+.poster-box { box-shadow: 0 calc(var(--k) * .4px * var(--frame-shadow, 1)) calc(var(--k) * 1.8px * var(--frame-shadow, 1))
+                          rgba(0, 0, 0, calc(.16 * var(--frame-shadow, 1))); }
+.poster-box::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; border-radius: inherit;
+                     border: calc(var(--k) * var(--frame-bw, 0) * 1px) solid var(--frame-bc, transparent); }
+.poster-box::before { content: ""; position: absolute; left: 0; right: 0; top: 0; z-index: 1; pointer-events: none;
+                      height: calc(var(--k) * var(--frame-bt, 0) * 1px); background: var(--box-accent, transparent); }
+.poster-part iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+.poster-header, .poster-footer { border-radius: 0; }
+
+/* on paper (0.79.3) the shadow is drawn without blur: a blurred shadow goes into the PDF as an image
+   with a soft mask, which some viewers draw as a grey band around the box */
+.poster-print .poster-box { box-shadow: 0 calc(var(--k) * .45px * var(--frame-shadow, 1)) 0
+                                        rgba(0, 0, 0, calc(.13 * var(--frame-shadow, 1))); }
+
+/* the printed mark of a box that does more on the web */
+.poster-badge { position: absolute; z-index: 2;
+                padding: calc(var(--k) * .9px) calc(var(--k) * 2.6px); border-radius: calc(var(--k) * 4px);
+                font: 600 calc(var(--k) * 3.6px)/1.2 system-ui, "Helvetica Neue", Arial, sans-serif;
+                color: #fff; background: rgba(30, 90, 170, .82); letter-spacing: .01em; pointer-events: none; }
+.poster-badge::before { content: "▶ "; font-size: .85em; }
+
+/* a box reached by its address (#id) */
+.poster-focus { outline: 4px solid #2a76dd; outline-offset: 3px; transition: outline-color 1.2s; }
+
+/* the phone: one box under the other, in reading order */
+.poster-phone .poster { display: flex; flex-direction: column; gap: 10px; margin: 8px; }
+.poster-phone .poster-part { position: relative; left: auto !important; top: auto !important; }
+
+.poster-print .poster { margin: 0; }
+@media print {
+  .poster-web .poster { margin: 0; }
+}
+
+/* meta.flow: numbered arrows from box to box, over the paper (hidden on a phone, where the order is the column) */
+.poster-flow { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: visible; }
+.poster-phone .poster-flow { display: none; }
+
+@page { size: 841mm 1189mm; margin: 0; }
+</style>
+</head>
+<body class="poster-style-tarjetas" style="--paper: #e4e7eb; --frame-r: 2.4; --frame-bw: 0; --frame-bc: transparent; --frame-bt: 0; --frame-shadow: 1">
+<main class="poster" aria-label="Magnetic-field-assisted cat states in a QD micropillar"></main>
+<script type="application/json" id="poster-data">{"w": 841.0, "h": 1189.0, "parts": [{"id": "header", "src": "poster_cat_states_files/header.html", "x": 22.0, "y": 22.0, "w": 797.0, "h": 215.0, "kind": "header"}, {"id": "model", "src": "poster_cat_states_files/model.html", "x": 22.0, "y": 251.0, "w": 391.5, "h": 253.45999999999998, "kind": "box", "steps": 0, "print": 0, "autoplay": 0, "live": true, "title": "Theoretical model", "accent": "#2a6f97", "role": null}, {"id": "scheme", "src": "poster_cat_states_files/scheme.html", "x": 22.0, "y": 518.46, "w": 391.5, "h": 251.27499999999998, "kind": "box", "steps": 11, "print": 3, "autoplay": 5, "live": true, "title": "Cat-state preparation scheme", "accent": "#2a6f97", "role": null}, {"id": "qoc", "src": "poster_cat_states_files/qoc.html", "x": 22.0, "y": 783.7349999999999, "w": 391.5, "h": 262.2, "kind": "box", "steps": 0, "print": 0, "autoplay": 0, "live": false, "title": "Quantum optimal control", "accent": "#2a6f97", "role": null}, {"id": "conclusions", "src": "poster_cat_states_files/conclusions.html", "x": 22.0, "y": 1059.935, "w": 391.5, "h": 107.065, "kind": "box", "steps": 0, "print": 0, "autoplay": 0, "live": false, "title": "Conclusions", "accent": "#2a6f97", "role": null}, {"id": "results", "src": "poster_cat_states_files/results.html", "x": 427.5, "y": 251.0, "w": 391.5, "h": 518.7349999999999, "kind": "box", "steps": 0, "print": 0, "autoplay": 0, "live": true, "title": "Results: cat preparation with and without Stark", "accent": "#2a6f97", "role": null}, {"id": "outlook", "src": "poster_cat_states_files/outlook.html", "x": 427.5, "y": 783.7349999999999, "w": 391.5, "h": 262.2, "kind": "box", "steps": 0, "print": 0, "autoplay": 0, "live": true, "title": "Role of B and outlook", "accent": "#2a6f97", "role": null}, {"id": "references", "src": "poster_cat_states_files/references.html", "x": 427.5, "y": 1059.935, "w": 391.5, "h": 107.065, "kind": "box", "steps": 0, "print": 0, "autoplay": 0, "live": false, "title": "References", "accent": "#2a6f97", "role": null}], "order": ["header", "model", "results", "scheme", "qoc", "outlook", "conclusions", "references"], "url": "https://usuario.github.io/poster-cat-states/", "title": "Magnetic-field-assisted cat states in a QD micropillar", "paper": "#e4e7eb", "style": "tarjetas", "frame": {"r": 2.4, "bw": 0, "bc": "transparent", "bt": 0, "shadow": 1}, "flow": [], "accent": "#2a6f97", "badge": "interactive version in the QR", "links": [], "flow_paths": [], "check": {"min_text": 18.0, "max_words": 200}}</script>
+<script>
+/**
+ * The poster page (poster.py). Every part (header, boxes, footer) is a one-slide deck of its own,
+ * in a frame placed where the paper has it:
+ *
+ *   screen  the poster at the width of the window; a box is a slide in ?asl-box mode (its steps
+ *           under small controls, ⛶ for the whole screen), loaded as it comes near the view and
+ *           told when it leaves it, so it does not play out of sight.
+ *   phone   (narrower than 760 px) one part under the other, in reading order, each at the width
+ *           of the screen.
+ *   paper   (?asl-print) every part at its size in CSS pixels of 1/96 inch, still, at the step it
+ *           prints; boxes that do more on the web carry a small mark. asyslides pdf prints it.
+ */
+(function () {
+  'use strict';
+  const C = JSON.parse(document.getElementById('poster-data').textContent);
+  const PRINT = /[?&]asl-print\b/.test(window.location.search);
+  const MM = 96 / 25.4;
+  const root = document.querySelector('.poster');
+  const parts = {};
+  document.body.classList.add(PRINT ? 'poster-print' : 'poster-web');
+
+  C.parts.forEach(function (p) {
+    const el = document.createElement('section');
+    el.className = 'poster-part poster-' + p.kind;
+    el.id = p.id;
+    if (p.accent) el.style.setProperty('--box-accent', p.accent);
+    const frame = document.createElement('iframe');
+    frame.title = p.kind === 'box' ? p.title : (p.kind === 'header' ? 'Encabezado' : 'Pie');
+    frame.setAttribute('allowfullscreen', '');
+    frame.setAttribute('allow', 'fullscreen; xr-spatial-tracking');
+    let src = p.src;
+    if (PRINT) src += '?asl-view=still#/0/' + (p.print || 0);
+    else if (p.kind === 'box') {
+      src += '?asl-box' + (p.autoplay ? '&asl-autoplay=' + p.autoplay : '');
+      frame.loading = 'lazy';
+    } else src += '?asl-view';
+    frame.src = src;
+    el.appendChild(frame);
+    let badge = null;
+    root.appendChild(el);
+    if (PRINT && p.live && C.badge && C.url) {
+      // over the box, not inside it (0.79.3): a mark inside the clipped, rounded box made the box a
+      // layer of its own in the PDF, and some viewers (Preview) drew its shadow as a grey band
+      badge = document.createElement('div');
+      badge.className = 'poster-badge';
+      badge.textContent = C.badge;
+      root.appendChild(badge);
+    }
+    parts[p.id] = { part: p, el: el, frame: frame, badge: badge };
+  });
+
+  function place(k) {
+    root.style.setProperty('--k', String(k));
+    root.style.width = (C.w * k) + 'px';
+    root.style.height = (C.h * k) + 'px';
+    C.parts.forEach(function (p) {
+      const s = parts[p.id].el.style;
+      s.left = (p.x * k) + 'px'; s.top = (p.y * k) + 'px';
+      s.width = (p.w * k) + 'px'; s.height = (p.h * k) + 'px'; s.order = '';
+      const b = parts[p.id].badge;
+      if (b) { b.style.right = ((C.w - p.x - p.w + 3) * k) + 'px'; b.style.top = ((p.y + 3) * k) + 'px'; }
+    });
+  }
+
+  function stack(width) {
+    root.style.setProperty('--k', String(width / C.w * 2));
+    root.style.width = width + 'px';
+    root.style.height = '';
+    C.order.forEach(function (id, n) {
+      const p = parts[id].part, s = parts[id].el.style;
+      s.width = width + 'px'; s.height = (width * p.h / p.w) + 'px'; s.order = String(n);
+    });
+  }
+
+  // meta.flow: the reading order, as numbered arrows from box to box (on the paper and the screen)
+  const NS = 'http://www.w3.org/2000/svg';
+  function flowLayer() {
+    if (!C.flow || C.flow.length < 2) return null;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'poster-flow');
+    svg.setAttribute('viewBox', '0 0 ' + C.w + ' ' + C.h);
+    svg.setAttribute('aria-hidden', 'true');
+    const col = C.accent || '#2a76dd';
+    let body = '<defs><marker id="poster-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse">'
+      + '<path d="M0,0 L10,5 L0,10 z" fill="' + col + '"/></marker></defs>';
+    const rect = function (id) { return C.parts.filter(function (p) { return p.id === id; })[0]; };
+    const exit = function (r, dx, dy) {          // how far along (dx, dy) the centre of r leaves it
+      const tx = dx ? (r.w / 2) / Math.abs(dx) : Infinity, ty = dy ? (r.h / 2) / Math.abs(dy) : Infinity;
+      return Math.min(tx, ty);
+    };
+    (C.flow_paths || []).forEach(function (p) {      // 0.80: the ways across the gaps (poster.py link_paths)
+      body += '<path d="' + p.d + '" fill="none" stroke="' + col + '" stroke-width="4.2" stroke-linecap="round" marker-end="url(#poster-head)"/>';
+    });
+    for (let i = 0; !C.flow_paths && i + 1 < C.flow.length; i++) {
+      const a = rect(C.flow[i]), b = rect(C.flow[i + 1]);
+      if (!a || !b) continue;
+      const ax = a.x + a.w / 2, ay = a.y + a.h / 2, bx = b.x + b.w / 2, by = b.y + b.h / 2;
+      const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy) || 1;
+      const t0 = exit(a, dx, dy), t1 = exit(b, -dx, -dy), pad = 2.5 / len;
+      const x0 = ax + dx * (t0 + pad), y0 = ay + dy * (t0 + pad), x1 = bx - dx * (t1 + pad), y1 = by - dy * (t1 + pad);
+      if ((x1 - x0) * dx + (y1 - y0) * dy <= 0) continue;          // boxes touching: no room for an arrow
+      body += '<line x1="' + x0.toFixed(2) + '" y1="' + y0.toFixed(2) + '" x2="' + x1.toFixed(2) + '" y2="' + y1.toFixed(2)
+        + '" stroke="' + col + '" stroke-width="4.2" stroke-linecap="round" marker-end="url(#poster-head)"/>';
+    }
+    C.flow.forEach(function (id, n) {
+      const r = rect(id);
+      if (!r) return;
+      const cx = r.x + 2, cy = r.y + 2;
+      body += '<circle cx="' + cx + '" cy="' + cy + '" r="12" fill="' + col + '" stroke="#fff" stroke-width="1.6"/>'
+        + '<text x="' + cx + '" y="' + (cy + 5.4) + '" text-anchor="middle" font-size="15.5" font-weight="700" '
+        + 'font-family="system-ui, Helvetica Neue, Arial, sans-serif" fill="#fff">' + (n + 1) + '</text>';
+    });
+    svg.innerHTML = body;
+    root.appendChild(svg);
+    return svg;
+  }
+  const flow = flowLayer();
+
+  // links (0.80): arrows between boxes across the gaps, each with its own label, colour and width
+  function linkLayer() {
+    if (!C.links || !C.links.length) return null;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'poster-flow poster-links');
+    svg.setAttribute('viewBox', '0 0 ' + C.w + ' ' + C.h);
+    svg.setAttribute('aria-hidden', 'true');
+    const S = Math.min(C.w, C.h) / 841, esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+    let defs = '', body = '';
+    C.links.forEach(function (l, n) {
+      const col = l.color || C.accent || '#2a76dd', id = 'poster-link-head-' + n;
+      defs += '<marker id="' + id + '" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto-start-reverse">'
+        + '<path d="M0,0 L10,5 L0,10 z" fill="' + esc(col) + '"/></marker>';
+      body += '<path d="' + l.d + '" fill="none" stroke="' + esc(col) + '" stroke-width="' + l.width + '" stroke-linecap="round"'
+        + (l.dash ? ' stroke-dasharray="' + (3 * l.width) + ' ' + (2.2 * l.width) + '"' : '') + ' marker-end="url(#' + id + ')"/>';
+      if (l.label) {
+        // a pill beside the line (above a line across, to the right of a line down), so the arrow shows
+        const fs = 10 * S, wl = 0.56 * fs * String(l.label).length + 1.2 * fs, across = l.dir === 'h';
+        const cx = across ? l.mid[0] : l.mid[0] + wl / 2 + 2 * l.width, cy = across ? l.mid[1] - 0.8 * fs - 1.6 * l.width : l.mid[1];
+        body += '<rect x="' + (cx - wl / 2).toFixed(2) + '" y="' + (cy - 0.8 * fs).toFixed(2) + '" width="' + wl.toFixed(2)
+          + '" height="' + (1.6 * fs).toFixed(2) + '" rx="' + (0.8 * fs).toFixed(2) + '" fill="' + esc(col) + '"/>'
+          + '<text x="' + cx.toFixed(2) + '" y="' + (cy + 0.33 * fs).toFixed(2) + '" text-anchor="middle" font-size="' + fs.toFixed(2)
+          + '" font-family="system-ui, Helvetica Neue, Arial, sans-serif" fill="#fff" font-weight="600">' + esc(l.label) + '</text>';
+      }
+    });
+    svg.innerHTML = '<defs>' + defs + '</defs>' + body;
+    root.appendChild(svg);
+    return svg;
+  }
+  linkLayer();
+
+  function layout() {
+    if (PRINT) { place(MM); return; }
+    const vw = document.documentElement.clientWidth;
+    const phone = vw < 760;
+    document.body.classList.toggle('poster-phone', phone);
+    if (phone) stack(vw - 16);
+    else place((vw - 32) / C.w);
+  }
+  layout();
+  window.addEventListener('resize', layout);
+
+  // a box out of sight does not play
+  if (!PRINT && window.IntersectionObserver) {
+    const seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        const it = parts[e.target.id];
+        if (!it || !it.frame.contentWindow) return;
+        try { it.frame.contentWindow.postMessage({ asl: 'box', visible: e.isIntersecting }, '*'); } catch (err) { /* not loaded */ }
+      });
+    }, { threshold: 0.05 });
+    C.parts.forEach(function (p) {
+      if (p.kind !== 'box') return;
+      seen.observe(parts[p.id].el);
+      parts[p.id].frame.addEventListener('load', function () {
+        const r = parts[p.id].el.getBoundingClientRect();
+        const on = r.bottom > 0 && r.top < window.innerHeight;
+        try { parts[p.id].frame.contentWindow.postMessage({ asl: 'box', visible: on }, '*'); } catch (err) { /* gone */ }
+      });
+    });
+  }
+
+  // #id: that box, brought into view and marked for a moment
+  function reach() {
+    const id = decodeURIComponent((window.location.hash || '').slice(1));
+    const it = parts[id];
+    if (!it || PRINT) return;
+    it.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    it.el.classList.add('poster-focus');
+    setTimeout(function () { it.el.classList.remove('poster-focus'); }, 2400);
+  }
+  window.addEventListener('hashchange', reach);
+  if (window.location.hash) setTimeout(reach, 300);
+
+  window.asyslidesPoster = { data: C, print: PRINT };
+})();
+
+</script>
+</body>
+</html>
