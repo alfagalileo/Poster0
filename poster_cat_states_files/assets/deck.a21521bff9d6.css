@@ -1,0 +1,140 @@
+/* asyslides deck: the page, the scaled stage, the navigation UI, the overview and the presenter view
+   (assets/runtime/05-nav.js). Loaded before theme.css, which gives the colours and fonts. */
+
+/* ---- reset (Eric Meyer's reset v4.0, public domain) ----------------------------------------- */
+html, body, div, span, applet, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+b, u, i, center,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td,
+article, aside, canvas, details, embed,
+figure, figcaption, footer, header, hgroup,
+main, menu, nav, output, ruby, section, summary,
+time, mark, audio, video {
+  margin: 0; padding: 0; border: 0; font-size: 100%; font: inherit; vertical-align: baseline;
+}
+article, aside, details, figcaption, figure, footer, header, hgroup, main, menu, nav, section { display: block; }
+
+/* ---- the page and the stage ------------------------------------------------------------------ */
+html { width: 100%; height: 100%; height: 100dvh; overflow: hidden; }
+.asl-viewport { height: 100%; overflow: hidden; position: relative; line-height: 1; margin: 0;
+                background-color: #fff; color: #000; }
+.asl-deck { position: relative; width: 100%; height: 100%; overflow: hidden; touch-action: pinch-zoom; }
+.asl-slides { position: absolute; left: 50%; top: 50%; width: var(--asl-w, 1920px); height: var(--asl-h, 1080px);
+              transform-origin: 50% 50%; pointer-events: none; overflow: visible; z-index: 1; text-align: center; }
+.asl-slides > section { position: absolute; left: 0; top: 0; width: 100%; height: 100%; perspective: 600px;
+                        transform-style: flat; z-index: 10; visibility: hidden; opacity: 0; pointer-events: none; }
+.asl-slides > section.present { visibility: visible; opacity: 1; pointer-events: auto; z-index: 11; }
+.asl-deck iframe { z-index: 1; }
+.asl-deck a { position: relative; }
+.asl-deck aside.notes { display: none; }
+
+/* ---- transitions between slides (meta.transition) ------------------------------------------- */
+.asl-tr-fade .asl-slides > section { transition: opacity .4s ease, visibility .4s; }
+.asl-tr-slide .asl-slides > section,
+.asl-tr-convex .asl-slides > section,
+.asl-tr-concave .asl-slides > section,
+.asl-tr-zoom .asl-slides > section { transition: transform .6s cubic-bezier(.26, .86, .44, .985), opacity .6s, visibility .6s; }
+.asl-tr-slide .asl-slides > section.past { transform: translateX(-100%); }
+.asl-tr-slide .asl-slides > section.future { transform: translateX(100%); }
+.asl-tr-convex .asl-slides > section.past { transform: translateX(-70%) rotateY(-45deg); transform-origin: 100% 50%; }
+.asl-tr-convex .asl-slides > section.future { transform: translateX(70%) rotateY(45deg); transform-origin: 0 50%; }
+.asl-tr-concave .asl-slides > section.past { transform: translateX(-70%) rotateY(45deg); transform-origin: 100% 50%; }
+.asl-tr-concave .asl-slides > section.future { transform: translateX(70%) rotateY(-45deg); transform-origin: 0 50%; }
+.asl-tr-zoom .asl-slides > section.past { transform: scale(1.6); }
+.asl-tr-zoom .asl-slides > section.future { transform: scale(.4); }
+.asl-tr-convex .asl-slides, .asl-tr-concave .asl-slides { perspective: 1600px; }
+
+/* ---- navigation UI ---------------------------------------------------------------------------- */
+.asl-nav-ui { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+.asl-nav-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; color: #2a76dd; }
+.asl-nav-progress span { display: block; height: 100%; width: 0; background: currentColor; transition: width .6s cubic-bezier(.26, .86, .44, .985); }
+.asl-nav-controls { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 2px; color: #2a76dd; pointer-events: auto; }
+.asl-nav-controls button { font: 34px/1 system-ui, sans-serif; width: 40px; height: 40px; padding: 0 0 4px; border: 0; border-radius: 6px;
+                           background: transparent; color: inherit; cursor: pointer; opacity: .8; }
+.asl-nav-controls button:hover:not(:disabled) { opacity: 1; background: rgba(127, 127, 127, .15); }
+.asl-nav-controls button:disabled { opacity: .2; cursor: default; }
+.asl-nav-number { position: absolute; right: 112px; bottom: 18px; font-size: 18px; color: #888; }
+.asl-nav-jump { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); padding: 8px 16px; border-radius: 8px;
+                font: 26px system-ui, sans-serif; color: #fff; background: rgba(0, 0, 0, .7); display: none; }
+.asl-nav-jump.on { display: block; }
+.asl-nav-black { position: fixed; inset: 0; background: #000; display: none; pointer-events: auto; z-index: 40; }
+.asl-black .asl-nav-black { display: block; }
+.asl-mode-view .asl-nav-ui, .asl-mode-view .asl-live-pen { display: none !important; }
+/* a box of a poster (0.72, ?asl-box): its steps under small controls, clearer when the pointer is over it */
+.asl-box-ui { position: fixed; right: 6px; bottom: 6px; z-index: 30; display: flex; align-items: center; gap: 1px;
+              padding: 2px 4px; border-radius: 16px; background: rgba(127, 127, 127, .14); color: #2a76dd;
+              font: 15px/1 system-ui, sans-serif; opacity: .55; transition: opacity .2s; }
+body:hover .asl-box-ui, .asl-box-ui:focus-within { opacity: 1; }
+@media (hover: none) { .asl-box-ui { opacity: .9; } }
+.asl-box-ui button { font: inherit; min-width: 26px; height: 26px; padding: 0 4px; border: 0; border-radius: 13px;
+                     background: transparent; color: inherit; cursor: pointer; }
+.asl-box-ui button:hover:not(:disabled) { background: rgba(127, 127, 127, .2); }
+.asl-box-ui button:disabled { opacity: .25; cursor: default; }
+.asl-box-prev, .asl-box-next { font-size: 22px !important; }
+.asl-box-ui:not(.asl-box-steps) .asl-box-prev, .asl-box-ui:not(.asl-box-steps) .asl-box-next,
+.asl-box-ui:not(.asl-box-steps) .asl-box-play, .asl-box-ui:not(.asl-box-steps) .asl-box-dots { display: none; }
+.asl-box-dots { display: flex; gap: 4px; padding: 0 3px; }
+.asl-box-dots i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .3; }
+.asl-box-dots i.on { opacity: 1; }
+.asl-mode-view.asl-view-end .asl-deck { visibility: hidden; }
+
+/* ---- overview (key O) ------------------------------------------------------------------------- */
+.asl-overview .asl-slides { transition: none; }
+.asl-overview .asl-slides > section { visibility: visible; opacity: 1; pointer-events: auto; cursor: pointer;
+                                      outline: 12px solid rgba(127, 127, 127, .25); transition: outline-color .15s; }
+.asl-overview .asl-slides > section > * { pointer-events: none; }
+.asl-overview .asl-slides > section:hover { outline-color: rgba(127, 127, 127, .6); }
+.asl-overview .asl-slides > section.asl-pick { outline-color: #2a76dd; }
+.asl-overview .asl-slides > section.present:not(.asl-pick) { outline-color: rgba(42, 118, 221, .4); }
+
+/* ---- presenter view (key S) ------------------------------------------------------------------- */
+.asl-presenter-mode .asl-deck { display: none; }
+.asl-presenter { position: fixed; inset: 0; display: grid; grid-template-columns: 62fr 38fr; grid-template-rows: auto 1fr;
+                 gap: 12px; padding: 12px; box-sizing: border-box; background: #1c1c1e; color: #eee;
+                 font: 16px/1.4 system-ui, sans-serif; line-height: 1.4; }
+.asl-pr-bar { grid-column: 1 / 3; display: flex; align-items: center; gap: 24px; font-size: 18px; }
+.asl-pr-where { flex: 1; }
+.asl-pr-timer { font: 600 28px ui-monospace, monospace; cursor: pointer; }
+.asl-pr-timer.paused { color: #f0a020; }
+.asl-pr-clock { font: 22px ui-monospace, monospace; color: #aaa; }
+.asl-pr-buttons button { font-size: 22px; width: 44px; height: 36px; margin-left: 4px; border: 1px solid #555; border-radius: 6px;
+                         background: #2c2c2e; color: #eee; cursor: pointer; }
+.asl-pr-now, .asl-pr-next { position: relative; }
+.asl-pr-now iframe, .asl-pr-next iframe { width: 100%; aspect-ratio: var(--asl-ratio, 16 / 9); border: 0; background: #000; display: block; }
+.asl-pr-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.asl-pr-label { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #999; margin-bottom: 4px; }
+.asl-pr-notes { flex: 1; min-height: 0; overflow: auto; font-size: 20px; }
+.asl-pr-text p, .asl-pr-text ul, .asl-pr-text ol { margin: 0 0 .6em; }
+.asl-pr-text ul, .asl-pr-text ol { padding-left: 1.2em; }
+.asl-pr-text ul { list-style: disc; }
+.asl-pr-text ol { list-style: decimal; }
+.asl-pr-text strong { font-weight: 700; }
+.asl-pr-text em { font-style: italic; }
+.asl-pr-empty { color: #777; }
+
+/* ---- printing from the browser (asyslides pdf is the better way: every step, scenes settled) -- */
+@media print {
+  html, body.asl-viewport { height: auto; overflow: visible; }
+  .asl-deck { overflow: visible; height: auto; }
+  .asl-slides { position: static; transform: none !important; width: auto !important; height: auto !important; }
+  .asl-slides > section { position: relative; visibility: visible; opacity: 1; transform: none !important;
+                          width: var(--asl-w, 1920px); height: var(--asl-h, 1080px); break-after: page; overflow: hidden; }
+  .asl-nav-ui, .asl-box-ui, .asl-live-pen { display: none !important; }
+}
+
+/* 0.85.1: a box of a poster scrolls on a phone (vertical swipes go to the page, sideways ones to its
+   steps and to what is drawn), and a box much taller than the screen, seen alone, fits the width and scrolls */
+body.asl-mode-box .asl-deck { touch-action: pan-y pinch-zoom; }
+@media (pointer: coarse) {
+  body.asl-mode-box .asl-plot, body.asl-mode-box .asl-three-canvas, body.asl-mode-box .asl-shader-canvas { touch-action: pan-y pinch-zoom; }
+}
+.asl-deck.asl-tall { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.asl-deck.asl-tall .asl-slides { top: 0; transform-origin: 50% 0; }
+.asl-tall-room { position: relative; width: 1px; pointer-events: none; }
+.asl-box-back { position: fixed; left: 8px; bottom: 8px; z-index: 31; font: 600 14px/1 system-ui, "Helvetica Neue", Arial, sans-serif;
+  padding: 8px 12px; border: 0; border-radius: 16px; background: rgba(20, 30, 45, .72); color: #fff; cursor: pointer; }
