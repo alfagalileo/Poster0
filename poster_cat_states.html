@@ -91,6 +91,7 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     frame.setAttribute('allow', 'fullscreen; xr-spatial-tracking');
     let src = p.src;
     if (PRINT) src += '?asl-view=still#/0/' + (p.print || 0);
+    else if (p.kind !== 'box' && document.documentElement.clientWidth < 760) src += '?asl-view&asl-flow';   // 0.85.7
     else if (p.kind === 'box') {
       src += '?asl-box' + (p.autoplay ? '&asl-autoplay=' + p.autoplay : '');
       frame.loading = 'lazy';
@@ -129,9 +130,22 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     root.style.height = '';
     C.order.forEach(function (id, n) {
       const p = parts[id].part, s = parts[id].el.style;
-      s.width = width + 'px'; s.height = (width * p.h / p.w) + 'px'; s.order = String(n);
+      s.width = width + 'px'; s.order = String(n);
+      s.height = (parts[id].flowH || (width * p.h / p.w)) + 'px';   // a header in a column: its own height
     });
   }
+
+  // the header and the footer on a phone (?asl-flow) say how tall their column came out (0.85.7)
+  window.addEventListener('message', function (e) {
+    const m = e.data;
+    if (!m || m.asl !== 'height' || PRINT) return;
+    Object.keys(parts).forEach(function (id) {
+      const it = parts[id];
+      if (it.frame.contentWindow !== e.source || it.part.kind === 'box') return;
+      it.flowH = Math.max(40, +m.h || 0);
+      if (document.body.classList.contains('poster-phone')) it.el.style.height = it.flowH + 'px';
+    });
+  });
 
   // meta.flow: the reading order, as numbered arrows from box to box (on the paper and the screen)
   const NS = 'http://www.w3.org/2000/svg';
